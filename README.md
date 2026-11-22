@@ -10,6 +10,8 @@
 # reMESA
 Hey! I'm Gama. I started with one GPU (Intel Poulsbo) and somehow ended up with two. Welcome to reMESA: an independent effort to understand the GMA500 (SGX535) and SGX544 and eventually give them usable open graphics drivers, most unprofessional driver made in Galaxy Tab S7.
 
+( Please also vote in the poll regarding beta 0.0.9-1! > [Vote](https://github.com/reMESA-devgroup/reMESA/discussions/17) )
+
 Pipoca says hello too.
 
 <table>
