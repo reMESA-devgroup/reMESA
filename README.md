@@ -4,26 +4,250 @@
 
 # reMESA
 
-Hey! I'm Gama. I started with one GPU (Intel Poulsbo) and somehow ended up with two. Welcome to **reMESA (Reverse Engineered MESA)**: an independent effort to understand the GMA 500 (SGX535) and SGX544 and eventually give them usable open-source graphics drivers. Possibly the most unprofessional graphics driver project ever developed on a Galaxy Tab S7.
+Hey! I'm Gama. I started with one GPU (Intel Poulsbo), somehow ended up with two, and now I'm apparently making a Wayland desktop too.
 
-**Help choose what comes next:** [Vote in the poll for the update after beta 0.0.9](https://github.com/reMESA-devgroup/reMESA/discussions/17). The poll is for planning; the first beta has **not** been released yet.
+Welcome to **reMESA (Reverse Engineered MESA)**, an independent project to bring usable open-source graphics drivers to the Intel GMA 500 (SGX535) and PowerVR SGX544.
+
+Possibly the most unprofessional graphics driver project ever developed on a Galaxy Tab S7.
+
+**Made in Brazil. 🇧🇷**
+
+[Development poll](https://github.com/reMESA-devgroup/reMESA/discussions/17) | [Development updates and FAQ](https://github.com/reMESA-devgroup/reMESA/issues/10)
 
 Pipoca says hello too.
 
 <table>
   <tr>
     <td width="100" valign="middle"><img src="assets/pipocahello.gif" width="90" alt="Pipoca saying hello"></td>
-    <td valign="middle"><strong>Pipoca:</strong> The Mini 12 can show a desktop, but that doesn't mean Linux has an open 3D driver for its GPU. That's why we're here.</td>
+    <td valign="middle"><strong>Pipoca:</strong> Gama said he was making a graphics driver. Now there are two monitors, Wayland and an entire desktop. I don't know what happened either.</td>
   </tr>
 </table>
 
+## Wait, Wayland?
+
+Yes.
+
+Wayland on Poulsbo.
+
+I honestly didn't expect this to work as well as it did, especially considering that my test machine is a Dell Inspiron Mini 12 with an Atom Z520 and 1 GB of RAM.
+
+Wayland and XWayland are now running on this machine. I also managed to get two monitors working simultaneously, including an external Full HD monitor at 60 Hz.
+
+Even I didn't believe it.
+
+Something that surprised me was how responsive Wayland felt even with CPU rendering. Getting it working was surprisingly easier than getting my previous Xorg integration working.
+
+So, after spending quite a lot of time fighting with Xorg, I decided to make Wayland the primary desktop target of reMESA.
+
+X11 applications can still run through XWayland.
+
+**Wayland go brr.**
+
+<table>
+  <tr>
+    <td width="100" valign="middle"><img src="assets/pipocajumping.gif" width="90" alt="Pipoca celebrating"></td>
+    <td valign="middle"><strong>Pipoca:</strong> Two monitors on a GMA500! One of them is Full HD. Gama went to sleep after that.</td>
+  </tr>
+</table>
+
+## Current status (November 25, 2026)
+
+I'm currently preparing the first public installable beta of reMESA.
+
+A lot has changed since the previous README, particularly with the introduction of the HRE architecture and the move towards Wayland.
+
+| Feature | Status |
+| --- | --- |
+| SGX535 hardware rendering | Demonstrated |
+| Native 2D acceleration | Demonstrated |
+| Hybrid 2D acceleration | Demonstrated |
+| HRE | Experimental |
+| Mesa / Gallium | In development |
+| NIR-to-USSE | Experimental |
+| Textures | Demonstrated in restricted workloads |
+| Continuous GPU rendering | Demonstrated in restricted workloads |
+| Wayland | Working in experimental tests |
+| XWayland | Working in experimental tests |
+| Nested mode | Working |
+| Native mode | Previously demonstrated; release integration in progress |
+| Multiple monitors | Demonstrated |
+| External Full HD output | Demonstrated |
+| reMESA Desktop | Experimental |
+| Installer | In development |
+| Full desktop GPU acceleration | In qualification |
+| OpenGL 2.1 | In development |
+| OpenGL ES 2.0 | In development |
+| PRIME / DMA-BUF | Experimental |
+| Atomic KMS | Planned |
+| VA-API | Planned |
+| SGX544 | Research |
+
+Please keep in mind that this is still an experimental driver.
+
+Getting a desktop to work doesn't automatically mean every application is hardware accelerated. Similarly, getting GLXGears to work doesn't mean the driver supports every OpenGL application.
+
+Some of the latest code and physical test results are still being prepared for publication.
+
+The first installable beta has not been released yet.
+
+## HRE (Hybrid Rendering Engine)
+
+This is probably the biggest architectural change in reMESA so far.
+
+While working on 2D acceleration, I noticed something interesting: the GPU wasn't always faster than the CPU.
+
+The Atom was actually faster at some fills and console scrolling operations, while the native 2D engine was considerably faster at large framebuffer copies.
+
+So instead of trying to make the GPU do absolutely everything, I decided to take a different approach.
+
+Why not use all three?
+
+- The CPU.
+- The native 2D engine.
+- The SGX535 3D engine.
+
+That's basically the idea behind HRE.
+
+The architecture is intended to select an appropriate execution path depending on the operation, rather than blindly sending everything to the GPU.
+
+```text
+         Applications
+              |
+      Wayland / XWayland
+              |
+      Compositor / Mesa
+              |
+             HRE
+              |
+     +--------+--------+
+     |        |        |
+    CPU    Native    SGX535
+ Rendering   2D       3D
+     |        |        |
+     +--------+--------+
+              |
+     Resource management
+     and synchronization
+              |
+          DRM / KMS
+              |
+           Display
+```
+
+This is a simplified view of the intended architecture. Not all of these paths are fully integrated or qualified yet.
+
+HRE development includes persistent rendering sessions, resource management, texture updates, shader compilation, synchronization and hybrid rendering.
+
+The idea isn't to pretend that the SGX535 is a modern GPU.
+
+It's to make the best possible use of the hardware we actually have.
+
+<table>
+  <tr>
+    <td width="100" valign="middle"><img src="assets/pipocathinking.gif" width="90" alt="Pipoca thinking"></td>
+    <td valign="middle"><strong>Pipoca:</strong> Sometimes the CPU is faster. Sometimes the GPU is faster. Gama decided to stop arguing with both of them.</td>
+  </tr>
+</table>
+
+## reMESA Desktop
+
+Apparently I'm making a desktop now too.
+
+reMESA Desktop is a lightweight Wayland environment built using existing open-source applications and desktop components.
+
+It's not a new Linux distribution, and I don't intend to force anyone to replace their current distribution just to use reMESA.
+
+The current desktop configuration includes:
+
+| Component | Application |
+| --- | --- |
+| Compositor | Labwc |
+| Panel | Waybar |
+| Application launcher | Fuzzel |
+| Terminal | Foot |
+| File manager | Thunar |
+| Browser | Firefox ESR |
+| Text editor | Mousepad |
+| Image viewer | imv |
+| Media player | MPV |
+| Screenshots | Grim + Slurp |
+| Display configuration | wdisplays |
+| Notifications | Mako |
+| Wallpaper | Swaybg |
+| Audio configuration | Pavucontrol |
+| Clipboard | wl-clipboard |
+
+The exact applications available will depend on your distribution.
+
+I'm trying to keep the desktop lightweight. After all, we're talking about machines that sometimes have only 1 GB of RAM.
+
+No unnecessary animations, no ridiculous blur effects, and hopefully no exploding Atom processors.
+
+### Nested
+
+This is probably the easiest way to try reMESA Desktop.
+
+Nested mode runs a Wayland compositor inside your existing graphical session. You don't need to replace your current desktop or reboot just to try it.
+
+I've already tested multiple graphical applications, EGLGears, GLXGears, terminals and other desktop applications in this mode.
+
+Yes, two GLXGears instances at the same time. Why? Because I could.
+
+The current Nested configuration uses one virtual display.
+
+Nested mode is also useful for testing applications without having to deal with direct DRM device ownership.
+
+Keep in mind that Nested mode working doesn't necessarily mean that the applications are using the SGX535 for rendering.
+
+### Native
+
+Native mode is intended to run Wayland directly on DRM/KMS, without an Xorg session underneath it.
+
+This is where multiple physical monitors and direct display control come into play.
+
+The installer is being designed to provide a separate boot entry for Native mode while preserving the original Linux installation.
+
+The original boot entry should remain available in case something goes wrong.
+
+Native Wayland has already been demonstrated experimentally, including multiple monitors, but I'm still working on making the current release configuration reliable.
+
+The full integration of HRE with the native compositor is also still being qualified.
+
+### Installation
+
+I'm working on an installer that doesn't require a custom Linux distribution or a specific laptop model.
+
+The Dell Mini 12 is my test machine, not a hardware requirement for reMESA.
+
+The intention is to support compatible Poulsbo machines, including the Sony VAIO Type P and other devices using the GMA500.
+
+Debian-based distributions are the initial focus, but I'm also investigating support for other distributions, including Arch Linux 32.
+
+Kernel compatibility and package availability will vary.
+
+Please don't install an experimental kernel module just because it compiled successfully. Compilation and physical qualification are two very different things.
+
 ## Why are we doing this?
 
-Intel Poulsbo machines can still display a Linux desktop, but `gma500` alone doesn't provide a modern open SGX 3D stack (yet, hehe). The SGX544 has its own platform and driver history, including Android graphics components. Public programming information is limited for both, so I've been digging.
+Intel Poulsbo machines can still display a Linux desktop, but the existing `gma500` driver alone doesn't provide a modern open SGX 3D stack.
 
-Both projects exist because I want to understand these chips and build open graphics support for them. That doesn't mean they speak the same language: their command formats and hardware interfaces need independent evidence, even when some tools can be shared.
+Yet, hehe.
 
-The SGX535 project started on September 16, 2026. Since then, I've studied historical drivers, compiler behavior, and hardware captures, written independent code, and tested it on a Dell Mini 12. Some discoveries took hours. `0x07000345` took a lot, lot, lot, **LOT** longer. **ALWAYS.**
+The SGX544 has its own platform and driver history, including Android graphics components. Public programming information is limited for both, so I've been digging.
+
+Both projects exist because I want to understand these chips and build open graphics support for them.
+
+That doesn't mean they speak the same language. Their command formats and hardware interfaces need independent evidence, even when some tools can be shared.
+
+The SGX535 project started on September 16, 2026.
+
+Since then, I've studied historical drivers, compiler behavior, hardware interfaces and quite a lot of hexadecimal numbers that I wish I could forget.
+
+Some discoveries took hours.
+
+`0x07000345` took a lot, lot, lot, **LOT** longer.
+
+**ALWAYS.**
 
 <table>
   <tr>
@@ -34,38 +258,75 @@ The SGX535 project started on September 16, 2026. Since then, I've studied histo
 
 | | SGX535 | SGX544 |
 | --- | --- | --- |
-| Architecture | PowerVR Series5, rev121 in the tested Mini 12 | PowerVR SGX544; its interfaces must be established independently |
-| Devices and environment | Intel Poulsbo / GMA 500, Dell Mini 12, Linux | Android driver research; physical testing depends on suitable hardware access |
-| Maturity | Experimental Mesa/Gallium and kernel integration | Early reverse engineering; no independent working driver yet |
-| Rendering | Physical GPU triangles, color/depth scenes, and a restricted original GLXGears run | No independent GPU submission or framebuffer rendering demonstrated |
-| Shaders | Restricted independent USSE/PDS work and NIR integration | GLSL-to-UniFlex compiler interface and UniPatch research; final encoder unresolved |
-| Kernel | Experimental gma500/DRM, GEM, and MMU work | No qualified kernel integration |
-| Tests | Offline tests and documented Mini 12 physical qualifications | Research notes and testing plan; hardware execution not demonstrated |
-| Limitations | General OpenGL, accelerated desktop operation, and packaging are not yet qualified | Compiler, command submission, and hardware execution remain research |
-| Code and notes | [Mesa](mesa/sgx535/), [kernel](kernel/remesa/), [documentation](docs/) | [SGX544 project](projects/sgx544/) |
-
-## SGX535 beta status — November 22, 2026
-
-**The installable SGX535 beta has not been released yet.** Rendering and presentation are now marked **complete in the project's current development status**. The active release task is finishing the reversible `install.sh` installer and preparing the beta package for the Dell Mini 12 (1280×800, X11/EGL).
-
-**Development status:** GPU rendering — **complete**; presentation — **complete**; installer and distribution — **in progress**. These are maintainer-reported implementation milestones. The public README does not yet link to new end-to-end physical receipts for the completed EGL X11 path, so readers should not interpret this status alone as independent proof of broad OpenGL 2.1 conformance, Minecraft compatibility, or a stable 50 FPS.
-
-The installer is intended to deploy the driver without replacing the Linux distribution and to provide a safe rollback path. The release notes will document supported configurations and known limitations.
-
-The [November 13 beta checkpoint](docs/phase9/BETA-STATUS-20261113.md) is a **historical snapshot**, not the latest implementation status. Some current development and physical-test bundles may not yet be published in this repository.
+| Architecture | PowerVR Series5 | PowerVR Series5XT |
+| Platform | Intel Poulsbo / GMA500 | Platform-specific SGX544 devices |
+| Tested hardware | Dell Mini 12, rev121 | Physical qualification pending |
+| Rendering | Physical GPU rendering demonstrated | No independent rendering demonstrated |
+| Shaders | Experimental NIR, USSE and PDS implementation | GLSL, UniFlex and UniPatch research |
+| Kernel | Experimental gma500 integration | Research |
+| Desktop | Wayland and XWayland demonstrated | Not available |
+| Maturity | Experimental driver | Early reverse engineering |
+| Code | [SGX535](mesa/sgx535/) | [SGX544](projects/sgx544/) |
 
 ## What actually worked on SGX535
+
+The SGX535 in my Mini 12 has rendered real triangles, and an OpenGL `glDrawArrays` call reached the GPU through the Gallium implementation.
+
+An earlier qualified GLXGears test at 1280x800 completed 600 GPU submissions and averaged **16.1345 FPS** across six measurement windows.
+
+See the [physical results](docs/phase9/PHYSICAL-GLX-STATUS-20261027.md) and the [GLXGears reproduction guide](docs/reproduction/GLXGEARS.md) for the original test conditions.
+
+That result is historical and doesn't represent a benchmark of the current HRE architecture.
+
+Later tests covered color and depth buffers, texture sampling, persistent sessions and continuous rendering.
+
+Physical COLOR and Z24 readbacks have also been validated in restricted managed rendering workloads.
+
+The more recent desktop tests include:
+
+- Wayland and XWayland.
+- Multiple graphical applications.
+- Nested Wayland inside X11.
+- EGL and GLX applications.
+- Multiple simultaneous gears applications.
+- Two physical monitors in earlier native tests.
+- External 1920x1080 output at 60 Hz.
+
+I'm keeping desktop compatibility, CPU rendering, hardware rendering and offline tests separate.
+
+Otherwise it's very easy to celebrate the wrong triangle.
 
 <table>
   <tr>
     <td width="100" valign="middle"><img src="assets/pipocajumping.gif" width="90" alt="Pipoca celebrating"></td>
-    <td valign="middle"><strong>Pipoca:</strong> Those triangles really came from the GPU! Rendering and presentation are now marked complete. Next stop: an installer people can actually use!</td>
+    <td valign="middle"><strong>Pipoca:</strong> Those triangles really came from the GPU! The other triangles might have come from the CPU. Please check the renderer before celebrating.</td>
   </tr>
 </table>
 
-The Mini 12's SGX535 rev121 has rendered real triangles, and an OpenGL `glDrawArrays` call reached the GPU through the Gallium implementation. A qualified original `glxgears` run at 1280×800 completed 600 GPU submissions and averaged **16.1345 FPS** across six measurement windows. The [physical results](docs/phase9/PHYSICAL-GLX-STATUS-20261027.md) describe the test conditions; the [GLXGears guide](docs/reproduction/GLXGEARS.md) explains what is and isn't currently reproducible from a fresh clone.
+## What about upstream Linux?
 
-Later restricted scene tests covered color, depth, and retirement at 640×640 and 1280×800. These results are exciting, but they do not establish OpenGL 2.1 conformance or a fully accelerated desktop. I keep CPU-only experiments, offline tests, and physical GPU evidence separate because otherwise it's very easy to celebrate the wrong triangle.
+I'm also interested in modernizing the existing upstream `drm/gma500` driver.
+
+I've been discussing the architecture and possible improvements with DRM developers and the gma500 maintainer.
+
+For Poulsbo, my intention is to keep the rendering infrastructure within gma500 rather than introduce another competing PCI driver for the same hardware.
+
+Some of the things I'd like to work on are:
+
+- GEM and MMU improvements.
+- Buffer ownership and lifetime management.
+- PRIME / DMA-BUF support.
+- Atomic modesetting.
+- Better compatibility with modern Wayland compositors.
+- Synchronization and failure handling.
+
+I'd also like to improve the stock driver independently of reMESA's experimental 3D implementation.
+
+Hopefully, some of this work can eventually benefit other devices supported by gma500.
+
+Of course, upstream integration depends on testing, code quality and maintainer review.
+
+Nothing here should be interpreted as an announcement that reMESA has already been accepted into Linux or Mesa.
 
 ## The SGX544 side
 
@@ -76,64 +337,143 @@ Later restricted scene tests covered color, depth, and retirement at 640×640 an
   </tr>
 </table>
 
-The [SGX544 research](projects/sgx544/README.md) follows the original GLES shader compilation path, including dynamic loading of `libglslcompiler.so`, `GLSLCompileToUniflex`, and parts of UniPatch. I've tried to make clear in the notes what we actually observed and what we think might be happening. There's no working independent SGX544 renderer yet, and I can't assume SGX535 command encodings will work on it.
+The [SGX544 research](projects/sgx544/README.md) follows the original GLES shader compilation path, including dynamic loading of `libglslcompiler.so`, `GLSLCompileToUniflex`, and parts of UniPatch.
 
-The starting point was an Android driver archive, including an x86 32-bit GLES library. Static analysis traced `glCompileShader` to a compiler callback and the lookup of `GLSLCompileToUniflex`; it also found UniPatch setup. The matching compiler wasn't in that archive. Where UniFlex becomes final USSE, and how this device submits work and manages GPU memory, still need answers. See the [findings and their evidence limits](projects/sgx544/docs/FINDINGS.md).
+There's no working independent SGX544 renderer yet, and I can't assume SGX535 command encodings will work on it.
 
-Special thanks to contributor **Incogninto** for sharing the Android driver binaries that made this investigation possible. This repository does not redistribute those proprietary libraries. Device firmware, where required, is a separate matter.
+The starting point was an Android driver archive, including an x86 32-bit GLES library.
+
+Static analysis traced `glCompileShader` to a compiler callback and the lookup of `GLSLCompileToUniflex`. It also found UniPatch setup.
+
+The matching compiler wasn't in that archive.
+
+Where UniFlex becomes final USSE, and how this device submits work and manages GPU memory, still need answers.
+
+See the [findings and their evidence limits](projects/sgx544/docs/FINDINGS.md).
+
+Special thanks to **Incogninto** for sharing the Android driver binaries that made this investigation possible.
+
+This repository does not redistribute those proprietary libraries.
+
+For now, SGX535 remains the main development priority.
+
+SGX544MP2 and other SGX variants are longer-term research targets.
 
 ## How the pieces fit
 
 <table>
   <tr>
     <td width="100" valign="middle"><img src="assets/pipocathinking.gif" width="90" alt="Pipoca thinking"></td>
-    <td valign="middle"><strong>Pipoca:</strong> Mesa takes the OpenGL calls, and Gallium gives the driver the draws and state. Then Gama has to convince the GPU to do something with them.</td>
+    <td valign="middle"><strong>Pipoca:</strong> Mesa takes the OpenGL calls, Gallium gives the driver the draws and state, and then Gama has to convince the GPU to do something with them.</td>
   </tr>
 </table>
 
-Mesa supplies the OpenGL frontend; Gallium provides an interface through which a driver receives draws, state, and resources. The experimental SGX535 userspace builds hardware-facing state and shader programs, while the kernel side handles controlled memory access and submission. GPU virtual addresses, ownership, synchronization, and fences all matter here.
+Mesa provides the OpenGL frontend, while Gallium provides an interface through which the driver receives draws, state and resources.
 
-<table>
-  <tr>
-    <td width="100" valign="middle"><img src="assets/pipocathinking.gif" width="90" alt="Pipoca explaining GPU synchronization"></td>
-    <td valign="middle"><strong>Pipoca:</strong> Submitting work means asking the GPU to run it. Fences help us wait; retirement tells us when the work is finished and resources can be released safely. A command that looks good on the CPU hasn't drawn anything yet.</td>
-  </tr>
-</table>
+The experimental SGX535 userspace builds hardware-facing state and shader programs. The kernel handles controlled memory access, resource ownership and GPU submission.
 
-GEM manages graphics buffers on the kernel side, and the GPU MMU maps the addresses used by the GPU. The implementation must keep those mappings and their owners valid while work is in flight. Getting the pixels right once isn't enough if the next draw uses freed memory.
+GEM manages graphics buffers, and the GPU MMU maps the addresses used by the GPU.
 
-USSE is the shader instruction architecture being investigated. PDS (aka: hell) programs help prepare and deliver data and tasks to the GPU. GLSL and UniFlex belong to compiler paths studied in the original software; their exact relationship to final instructions must be established from evidence. These terms are not interchangeable, and neither are the two GPUs' encodings.
+Getting the pixels right once isn't enough if the next draw uses freed memory.
+
+Synchronization, fences, retirement and resource lifetimes are just as important as rendering itself.
+
+USSE is the shader instruction architecture.
+
+PDS (aka: hell) programs help prepare and deliver data and tasks to the GPU.
+
+GLSL and UniFlex belong to compiler paths studied in the original software.
+
+These terms aren't interchangeable, and neither are the encodings of the different SGX GPUs.
+
+## Provenance and AI
+
+Yes, I've used AI during the development of reMESA.
+
+I don't want to hide that.
+
+AI has been used for implementation assistance, analysis, documentation and other development tasks. Generated code still needs review, testing and physical validation.
+
+It has also produced incorrect code, including memory lifetime problems that had to be identified and fixed.
+
+I'm documenting the sources used during development, including historical public repositories, SDK material and reverse engineering references.
+
+The goal is to keep the implementation independent and its provenance traceable.
+
+Please don't contribute leaked source code, confidential documentation or proprietary material that you don't have permission to redistribute.
 
 ## Where to look
 
-- [`mesa/sgx535/`](mesa/sgx535/) and [`kernel/remesa/`](kernel/remesa/) contain the SGX535 implementation; [`common/remesa/`](common/remesa/) holds shared code already used by it.
-- [`docs/`](docs/) contains development notes, physical evidence, and [reproduction guides](docs/reproduction/). The [previous SGX535 README](docs/history/README-SGX535-20261105.md) preserves the project story and acknowledgments.
-- [`projects/sgx544/`](projects/sgx544/) preserves the SGX544 README, notes, tools, and test materials in their original relative layout. Its upstream history is [available separately](https://github.com/reMESA-devgroup/SGX544-reMESA), including the imported revision `a3398a5a2ccc03b7778932219ccb2ea71aa950cc`.
-- [`tools/`](tools/) and [`checkpoints/`](checkpoints/) include tests and historical artifacts. Follow each guide's prerequisites; physical experiments are hardware-specific, and some private test bundles are not published.
+- [`mesa/sgx535/`](mesa/sgx535/) - SGX535 userspace implementation.
+- [`kernel/remesa/`](kernel/remesa/) - Experimental kernel integration.
+- [`common/remesa/`](common/remesa/) - Shared implementation code.
+- [`docs/`](docs/) - Documentation and physical evidence.
+- [`docs/reproduction/`](docs/reproduction/) - Reproduction guides.
+- [`projects/sgx544/`](projects/sgx544/) - SGX544 research.
+- [`tools/`](tools/) - Development and testing tools.
+- [`checkpoints/`](checkpoints/) - Historical development checkpoints.
 
-For now, I'm keeping hardware-specific code separate. Both names start with SGX, but that's not enough reason to make them share a backend. (Correct.)
+The [November 13 beta checkpoint](docs/phase9/BETA-STATUS-20261113.md) is a historical snapshot, not the current development status.
 
-## Next steps and contributing
+The [previous SGX535 README](docs/history/README-SGX535-20261105.md) preserves the earlier project story and acknowledgments.
+
+The original SGX544 repository is also [available separately](https://github.com/reMESA-devgroup/SGX544-reMESA).
+
+Some recent development bundles may not yet be available in this repository.
+
+## What's next?
 
 <table>
   <tr>
     <td width="100" valign="middle"><img src="assets/pipocarunningright.gif" width="90" alt="Pipoca running"></td>
-    <td valign="middle"><strong>Pipoca:</strong> Next up: more draws, textures, and shaders. And eventually a desktop with actual applications. No pressure, Gama.</td>
+    <td valign="middle"><strong>Pipoca:</strong> Gama finally has a desktop with actual applications. Now he has to make it work on computers that aren't his own. No pressure, Gama.</td>
   </tr>
 </table>
 
-For **SGX535**, rendering and presentation are marked complete for the upcoming beta; the immediate priority is finishing `install.sh`, packaging, installation/rollback checks, and publishing reproducible validation evidence. Further work will broaden application compatibility, OpenGL coverage, performance, and stability. OpenGL ES 2.0, desktop OpenGL 2.1, video acceleration, and an installable beta remain goals rather than completed features. Enhanced SGX535 variants (including GMA 600) are also on the longer-term roadmap, subject to hardware-specific evidence.
+My immediate priorities are finishing the beta installer, improving Native mode, qualifying the HRE integration and getting reMESA tested on more Poulsbo machines.
 
-For **SGX544**, I need to understand more of the compiler and hardware interfaces, then establish memory and submission contracts before attempting independent GPU execution and verified readback on physical hardware. The [research roadmap](projects/sgx544/docs/ROADMAP.md) has the details. No pretend triangles.
+After that:
+
+- Better OpenGL 2.1 and GLES 2.0 coverage.
+- More application and game compatibility.
+- Performance improvements.
+- Better memory management and synchronization.
+- Atomic KMS.
+- Video acceleration.
+- GMA600 research.
+- Further SGX544 development.
+
+I'd really like to see reMESA running on a VAIO Type P.
+
+And yes, Minecraft is still on my list.
+
+## Contributing
 
 <table>
   <tr>
     <td width="110" valign="middle"><img src="assets/pipocawaitingyou.gif" width="100" alt="Pipoca waiting for contributors"></td>
-    <td valign="middle">Have compatible hardware, references, test results, or driver experience? Issues and contributions are welcome. Please include the device, kernel, commands, and evidence, and say whether the result was CPU-only or ran on the GPU. Keep track of where material came from, and don't contribute proprietary driver code or binaries unless you have the right to redistribute them.</td>
+    <td valign="middle">Have compatible hardware, references, test results or driver experience? Issues and contributions are welcome. Even a report saying that something doesn't work can be useful.</td>
   </tr>
 </table>
 
-Thanks to Simon Fenney, e1zo, Alex, Garnet, monocasa, nicman24, intelminer, Incogninto, everyone sharing evidence, and of course Pipoca. The [original README](docs/history/README-SGX535-20261105.md) has the full thanks and more of the story.
+If you're testing reMESA, please include:
+
+- Your device model.
+- Your Linux distribution.
+- Kernel version.
+- CPU architecture.
+- GPU PCI ID.
+- Commands and relevant logs.
+- Whether you used Nested or Native mode.
+- Whether rendering was performed by the CPU or GPU.
+
+You don't need a Dell Mini 12 to contribute.
+
+In fact, testing other machines is exactly what I need right now.
+
+Thanks to Simon Fenney, e1zo, Alex, Garnet, monocasa, nicman24, intelminer, Incogninto, everyone sharing evidence, the DRM developers providing feedback, and of course Pipoca.
+
+And thanks to everyone who still uses these ridiculous little computers.
 
 <table>
   <tr>
@@ -141,6 +481,8 @@ Thanks to Simon Fenney, e1zo, Alex, Garnet, monocasa, nicman24, intelminer, Inco
     <td valign="middle">The goal is serious. The documentation and commit messages don't always have to be.<br><br>— Gama</td>
   </tr>
 </table>
+
+**Poulsbo isn't dead.**
 
 <p align="center">
   <img src="https://stone.professorlee.work/api/stone/reMESA-devgroup/SGX535-reMESA" width="110" alt="Stone Badge">
