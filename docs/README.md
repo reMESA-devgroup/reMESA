@@ -1,11 +1,10 @@
 # Documentation
 
-Start with the [project overview](PROJECT-OVERVIEW.md), then choose a reproduction
-guide. The detailed phase records remain available for reverse engineers.
+## Start here
 
-[Current milestone status](CURRENT-STATUS.json) is also available as JSON.
-
-For the latest SGX535 development checkpoint, read the [November 13 beta status](phase9/BETA-STATUS-20261113.md) and its [scoped evidence summary](phase9/BETA-STATUS-20261113.json). It distinguishes physical GPU results, CPU-only X11 publication and simulated integration tests; it is not a driver release.
+- **Testing on a GMA 500?** Read the [installation status](../README.md#installation) and the [reproduction limits](reproduction/README.md) before touching your system.
+- **Checking what ran on hardware?** See the [project’s hardware results](../README.md#what-actually-worked-on-sgx535). The [November 13 beta checkpoint](phase9/BETA-STATUS-20261113.md) and its [evidence summary](phase9/BETA-STATUS-20261113.json) are historical, not a release.
+- **Working on the driver?** Start with the [project overview](PROJECT-OVERVIEW.md) and [implementation references](#understand-the-implementation). The [milestone record](CURRENT-STATUS.json) is also available as JSON.
 
 ## Reproduce a result
 
