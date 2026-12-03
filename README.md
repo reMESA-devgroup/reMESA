@@ -25,11 +25,11 @@ Pipoca says hello too.
 
 ## Start here
 
-**reMESA is experimental. There is no public installable beta yet.** The GMA 500 is the active hardware target; SGX544 is still a research project.
+**Have a laptop with Intel GMA 500? I'm looking for testers.** A Dell Mini 12, Sony VAIO P, or another Poulsbo machine can help. [Introduce your hardware in GitHub Discussions](https://github.com/reMESA-devgroup/reMESA/discussions) with the model, Linux distribution, kernel version, and GPU PCI ID if you know it. Testing is experimental and coordinated case by case. SGX544 is still a separate research effort.
 
 | I want to… | Start here |
 | --- | --- |
-| Try it on a GMA 500 | [Check releases](https://github.com/reMESA-devgroup/reMESA/releases) and read the [installation status](#installation). |
+| Help test on a GMA 500 | [Introduce your hardware](https://github.com/reMESA-devgroup/reMESA/discussions) and read the [installation notes](#installation). |
 | See what has actually run | [Hardware results and limitations](#what-actually-worked-on-sgx535). |
 | Understand or help build it | [Documentation index](docs/README.md) and [how to report a test](#contributing). |
 
@@ -97,7 +97,7 @@ X11 applications can still run through XWayland.
 
 ## Current status (November 25, 2026)
 
-I'm currently preparing the first public installable beta of reMESA.
+I'm working on installation and wider hardware testing for reMESA.
 
 A lot has changed since the previous README, particularly with the introduction of the HRE architecture and the move towards Wayland.
 
@@ -132,8 +132,6 @@ Please keep in mind that this is still an experimental driver.
 Getting a desktop to work doesn't automatically mean every application is hardware accelerated. Similarly, getting GLXGears to work doesn't mean the driver supports every OpenGL application.
 
 Some of the latest code and physical test results are still being prepared for publication.
-
-The first installable beta has not been released yet.
 
 ## HRE (Hybrid Rendering Engine)
 
@@ -423,7 +421,7 @@ Please don't contribute leaked source code, confidential documentation or propri
 - [`tools/`](tools/) - Development and testing tools.
 - [`checkpoints/`](checkpoints/) - Historical development checkpoints.
 
-The [November 13 beta checkpoint](docs/phase9/BETA-STATUS-20261113.md) is a historical snapshot, not the current development status.
+The [November 13 development checkpoint](docs/phase9/BETA-STATUS-20261113.md) is a historical snapshot, not the current development status.
 
 The [previous SGX535 README](docs/history/README-SGX535-20261105.md) preserves the earlier project story and acknowledgments.
 
@@ -440,7 +438,7 @@ Some recent development bundles may not yet be available in this repository.
   </tr>
 </table>
 
-My immediate priorities are finishing the beta installer, improving Native mode, qualifying the HRE integration and getting reMESA tested on more Poulsbo machines.
+My immediate priorities are finishing the experimental installer, improving Native mode, qualifying the HRE integration and getting reMESA tested on more Poulsbo machines.
 
 After that:
 
