@@ -3,8 +3,18 @@
 ## Start here
 
 - **Testing on a GMA 500?** Read the [installation status](../README.md#installation) and the [reproduction limits](reproduction/README.md) before touching your system.
-- **Checking what ran on hardware?** See the [project’s hardware results](../README.md#what-actually-worked-on-sgx535). The [November 13 beta checkpoint](phase9/BETA-STATUS-20261113.md) and its [evidence summary](phase9/BETA-STATUS-20261113.json) are historical, not a release.
+- **Checking what ran on hardware?** See the [project’s hardware results](../README.md#what-actually-worked-on-sgx535). The [November 13 development checkpoint](phase9/BETA-STATUS-20261113.md) and its [evidence summary](phase9/BETA-STATUS-20261113.json) are historical, not a release.
 - **Working on the driver?** Start with the [project overview](PROJECT-OVERVIEW.md) and [implementation references](#understand-the-implementation). The [milestone record](CURRENT-STATUS.json) is also available as JSON.
+
+## Report a test
+
+Start a [GitHub Discussion](https://github.com/reMESA-devgroup/reMESA/discussions) if you have a Poulsbo machine available to test. For a reproducible bug, [open an issue](https://github.com/reMESA-devgroup/reMESA/issues) and include:
+
+- Machine model, distribution, kernel version, CPU architecture, and GPU PCI ID.
+- reMESA build or commit, steps to reproduce, and the relevant log or screenshot.
+- Whether the session was nested or native, and which renderer the app reported. If you don't know whether it used the CPU or GPU, say so.
+
+Remove credentials and private identifiers from logs before posting. Keep your normal boot entry and follow only the installation and rollback instructions for your exact build, when available.
 
 ## Reproduce a result
 
@@ -22,6 +32,8 @@
 - [3D roadmap](phase8/FIRST-REAL-3D-ROADMAP.md) and [frame reuse design](phase8/REUSABLE-RENDER-FRAMES.md).
 
 ## History and evidence
+
+- [Previous full project README](https://github.com/reMESA-devgroup/reMESA/blob/201e40d8176df6015222a7dab77ac0c4cc6c8e08/README.md): desktop components, architecture notes, roadmap, and acknowledgments.
 
 - [Project history](history/PROJECT-HISTORY.md) and [archive policy](history/README.md).
 - [First triangle full-hash manifest](phase8/FIRE3-TRIANGLE-REPRODUCTION.json).
