@@ -23,6 +23,51 @@ Pipoca says hello too.
   </tr>
 </table>
 
+## Start here
+
+**reMESA is experimental. There is no public installable beta yet.** The GMA 500 is the active hardware target; SGX544 is still a research project.
+
+| I want to… | Start here |
+| --- | --- |
+| Try it on a GMA 500 | [Check releases](https://github.com/reMESA-devgroup/reMESA/releases) and read the [installation status](#installation). |
+| See what has actually run | [Hardware results and limitations](#what-actually-worked-on-sgx535). |
+| Understand or help build it | [Documentation index](docs/README.md) and [how to report a test](#contributing). |
+
+## What actually worked on SGX535
+
+The SGX535 in my Mini 12 has rendered real triangles, and an OpenGL `glDrawArrays` call reached the GPU through the Gallium implementation.
+
+An earlier qualified GLXGears test at 1280x800 completed 600 GPU submissions and averaged **16.1345 FPS** across six measurement windows.
+
+See the [physical results](docs/phase9/PHYSICAL-GLX-STATUS-20261027.md) and the [GLXGears reproduction guide](docs/reproduction/GLXGEARS.md) for the original test conditions.
+
+That result is historical and doesn't represent a benchmark of the current HRE architecture.
+
+Later tests covered color and depth buffers, texture sampling, persistent sessions and continuous rendering.
+
+Physical COLOR and Z24 readbacks have also been validated in restricted managed rendering workloads.
+
+The more recent desktop tests include:
+
+- Wayland and XWayland.
+- Multiple graphical applications.
+- Nested Wayland inside X11.
+- EGL and GLX applications.
+- Multiple simultaneous gears applications.
+- Two physical monitors in earlier native tests.
+- External 1920x1080 output at 60 Hz.
+
+I'm keeping desktop compatibility, CPU rendering, hardware rendering and offline tests separate.
+
+Otherwise it's very easy to celebrate the wrong triangle.
+
+<table>
+  <tr>
+    <td width="100" valign="middle"><img src="assets/pipocajumping.gif" width="90" alt="Pipoca celebrating"></td>
+    <td valign="middle"><strong>Pipoca:</strong> Those triangles really came from the GPU! The other triangles might have come from the CPU. Please check the renderer before celebrating.</td>
+  </tr>
+</table>
+
 ## Wait, Wayland?
 
 Yes.
@@ -267,41 +312,6 @@ Some discoveries took hours.
 | Desktop | Wayland and XWayland demonstrated | Not available |
 | Maturity | Experimental driver | Early reverse engineering |
 | Code | [SGX535](mesa/sgx535/) | [SGX544](projects/sgx544/) |
-
-## What actually worked on SGX535
-
-The SGX535 in my Mini 12 has rendered real triangles, and an OpenGL `glDrawArrays` call reached the GPU through the Gallium implementation.
-
-An earlier qualified GLXGears test at 1280x800 completed 600 GPU submissions and averaged **16.1345 FPS** across six measurement windows.
-
-See the [physical results](docs/phase9/PHYSICAL-GLX-STATUS-20261027.md) and the [GLXGears reproduction guide](docs/reproduction/GLXGEARS.md) for the original test conditions.
-
-That result is historical and doesn't represent a benchmark of the current HRE architecture.
-
-Later tests covered color and depth buffers, texture sampling, persistent sessions and continuous rendering.
-
-Physical COLOR and Z24 readbacks have also been validated in restricted managed rendering workloads.
-
-The more recent desktop tests include:
-
-- Wayland and XWayland.
-- Multiple graphical applications.
-- Nested Wayland inside X11.
-- EGL and GLX applications.
-- Multiple simultaneous gears applications.
-- Two physical monitors in earlier native tests.
-- External 1920x1080 output at 60 Hz.
-
-I'm keeping desktop compatibility, CPU rendering, hardware rendering and offline tests separate.
-
-Otherwise it's very easy to celebrate the wrong triangle.
-
-<table>
-  <tr>
-    <td width="100" valign="middle"><img src="assets/pipocajumping.gif" width="90" alt="Pipoca celebrating"></td>
-    <td valign="middle"><strong>Pipoca:</strong> Those triangles really came from the GPU! The other triangles might have come from the CPU. Please check the renderer before celebrating.</td>
-  </tr>
-</table>
 
 ## What about upstream Linux?
 
