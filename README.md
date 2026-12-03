@@ -18,6 +18,15 @@ An independent, experimental Linux graphics driver for **Intel GMA 500 (Poulsbo 
 - **Wayland and XWayland:** experimental desktop sessions ran on the Mini 12, including two displays with an external 1080p monitor at 60 Hz. Desktop output alone does not prove GPU acceleration for every app.
 - **Hybrid Rendering Engine (HRE):** reMESA splits rendering work between the Atom and SGX535. Game compatibility and OpenGL 2.1 / GLES 2.0 coverage are still in development.
 
+## Lookout
+
+<p align="center">
+  <img src="assets/screenshots/remesa-mini12-dual-display.jpg" width="400" alt="Dell Mini 12 and an external monitor showing the reMESA desktop">
+  <img src="assets/screenshots/remesa-es2gears.png" width="400" alt="es2gears on the reMESA desktop">
+</p>
+
+<p align="center"><em>Mini 12 with two displays · es2gears on reMESA Desktop</em></p>
+
 ## Installation
 
 Packaged builds, supported configurations, and rollback instructions will be listed in [GitHub Releases](https://github.com/reMESA-devgroup/reMESA/releases) when ready. For now, testing is coordinated case by case. Keep your normal boot entry available and don't install an experimental kernel module on an unverified kernel.
