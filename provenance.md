@@ -281,6 +281,10 @@ Evidence scope recorded in this document:
 
 Use `CONFIRMED`, `INFERRED`, `UNKNOWN`, `PASS`, and `FAIL` with explicit test scope. A one-draw result is not a claim of continuous rendering or OpenGL conformance. Historical reports may use `BLOCKED` to describe a specific experiment's recorded state.
 
+### reMESA PDS Disassembly (proprietary to reMESA)
+
+This research artifact records offline analysis of PDS instructions for the SGX535/Poulsbo. It is separate from the Imagination USSE vendor-oracle work in Section 5. This entry does not publish the artifact or its outputs, grant rights to any third-party material, or establish physical GPU execution.
+
 ## 8. AI-assisted development disclosure
 
 reMESA has used extensive LLM assistance for source archaeology, searching and comparing code, documentation, implementation and debugging. Human maintainers remain accountable for submissions and claims.
