@@ -21,7 +21,9 @@ Not necessarily. The [stock Linux gma500 driver](https://github.com/torvalds/lin
 
 ## Does reMESA accelerate the Wayland desktop?
 
-Not established by this test. reMESA has demonstrated [GPU-rendered triangles](reproduction/TRIANGLE.md) and [restricted GLXGears workloads](reproduction/GLXGEARS.md) on the Mini 12. Those are separate hardware 3D results, not evidence of accelerated Wayland composition or general game compatibility.
+**Partially.** reMESA has demonstrated hardware acceleration for selected 2D framebuffer copies. That can offload copying pixels, but it does not mean the GPU draws or blends every window. The Wayland desktop test above used CPU rendering; full GPU composition remains unverified. See the [project's 2D and desktop notes](https://github.com/reMESA-devgroup/reMESA/blob/201e40d8176df6015222a7dab77ac0c4cc6c8e08/README.md).
+
+[GPU-rendered triangles](reproduction/TRIANGLE.md) and [restricted GLXGears workloads](reproduction/GLXGEARS.md) are separate 3D results, not evidence of accelerated Wayland composition or general game compatibility.
 
 ## Trying it on a Mini 12 or VAIO P?
 
