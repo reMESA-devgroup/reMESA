@@ -6,6 +6,7 @@ Use this page to find the right guide. The [project README](../README.md) descri
 | --- | --- |
 | Test a GMA 500 machine | [Installation status](../README.md#installation) and [what to include in a report](#report-a-test). |
 | Check what actually ran | [Verified results and how to read the evidence](#reproduce-a-result). |
+| Run Wayland on Intel GMA 500 (Poulsbo) | [Mini 12 desktop results and limits](wayland-intel-gma500-poulsbo.md). |
 | Work on the driver | [Technical map by subsystem](TECHNICAL-MAP.md) and [Mesa/Gallium development records](phase9/README.md). |
 | Follow upstream plans | [Mesa upstream plan](#mesa-upstream-plan). |
 | Find an old report | [Project history](history/PROJECT-HISTORY.md), [hardware evidence index](hardware-evidence/README.md), or the [document catalog](DOCUMENT-CATALOG.md). |
