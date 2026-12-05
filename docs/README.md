@@ -7,6 +7,7 @@ Use this page to find the right guide. The [project README](../README.md) descri
 | Test a GMA 500 machine | [Installation status](../README.md#installation) and [what to include in a report](#report-a-test). |
 | Check what actually ran | [Verified results and how to read the evidence](#reproduce-a-result). |
 | Work on the driver | [Technical map by subsystem](TECHNICAL-MAP.md) and [Mesa/Gallium development records](phase9/README.md). |
+| Follow upstream plans | [Mesa upstream plan](#mesa-upstream-plan). |
 | Find an old report | [Project history](history/PROJECT-HISTORY.md), [hardware evidence index](hardware-evidence/README.md), or the [document catalog](DOCUMENT-CATALOG.md). |
 
 ## Report a test
@@ -29,6 +30,18 @@ Remove credentials and private identifiers from logs before posting. Keep your n
 ## Understand the implementation
 
 Start with the [technical map](TECHNICAL-MAP.md) for memory, PDS/USSE, rasterization, textures, and desktop integration. The [early pipeline overview](PROJECT-OVERVIEW.md) describes the fixed bring-up path. For later work, use the [Phase 9 guide](phase9/README.md). Neither is an installation guide.
+
+## Mesa upstream plan
+
+**reMESA** remains the name of the independent project. **Vitrail** (`vitrail`) is the proposed name for its Gallium driver in Mesa upstream. It is a proposal, not an accepted Mesa driver or a rename of this repository or its code.
+
+The proposed submission order is:
+
+1. **MSVDX:** hardware video decoding (VA-API).
+2. **SGX535:** 3D graphics, starting with Intel GMA 500 (Poulsbo).
+3. **SGX544:** later 3D work, separate from the initial SGX535 submission.
+
+[Vitrail Shaders](https://modrinth.com/mod/vitrail-shaders/) is an unrelated Minecraft mod for the game's Vulkan renderer. Use **Vitrail (Mesa Gallium)** when the bare name could be ambiguous.
 
 ## History and evidence
 
