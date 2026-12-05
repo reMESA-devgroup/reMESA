@@ -2,13 +2,15 @@
   <img src="assets/remesa1600logo.png" width="400" alt="reMESA logo">
 </p>
 
-# reMESA
+# Vitrail by reMESA
 
-An independent, experimental Linux graphics driver for **Intel GMA 500 (Poulsbo / PowerVR SGX535)**. Built on a Galaxy Tab S7. **Made in Brazil. 🇧🇷**
+Bringing hardware-accelerated graphics back to the **Intel GMA 500 (Poulsbo / PowerVR SGX535)** on modern Linux. Built on a Galaxy Tab S7. **Made in Brazil. 🇧🇷**
+
+**reMESA** is the independent project. **Vitrail** is the proposed name for its experimental Gallium driver. It is not part of upstream Mesa.
 
 [Releases](https://github.com/reMESA-devgroup/reMESA/releases) · [Documentation](docs/README.md) · [Discussions](https://github.com/reMESA-devgroup/reMESA/discussions) · [Development updates](https://github.com/reMESA-devgroup/reMESA/issues/10)
 
-## Help test reMESA
+## Help test on real hardware
 
 **Have a Dell Mini 12, Sony VAIO P, or another GMA 500 machine? I'm looking for testers.** Tell me your model, Linux distribution, kernel version, and GPU PCI ID in [GitHub Discussions](https://github.com/reMESA-devgroup/reMESA/discussions). See [what to include in a test report](docs/README.md#report-a-test).
 
