@@ -41,8 +41,6 @@ The proposed submission order is:
 2. **SGX535:** 3D graphics, starting with Intel GMA 500 (Poulsbo).
 3. **SGX544:** later 3D work, separate from the initial SGX535 submission.
 
-[Vitrail Shaders](https://modrinth.com/mod/vitrail-shaders/) is an unrelated Minecraft mod for the game's Vulkan renderer. Use **Vitrail (Mesa Gallium)** when the bare name could be ambiguous.
-
 ## History and evidence
 
 - [Previous full project README](https://github.com/reMESA-devgroup/reMESA/blob/201e40d8176df6015222a7dab77ac0c4cc6c8e08/README.md): desktop components, architecture notes, roadmap, and acknowledgments.
