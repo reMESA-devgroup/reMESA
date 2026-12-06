@@ -16,7 +16,7 @@ An independent, experimental Linux graphics driver for **Intel GMA 500 (Poulsbo 
 
 ## What actually worked on SGX535
 
-- **3D on real hardware:** the SGX535 rendered [verified triangles](docs/reproduction/TRIANGLE.md) and ran [restricted GLXGears tests](docs/reproduction/GLXGEARS.md) on the Mini 12.
+- **3D on real hardware:** the SGX535 rendered [verified triangles](docs/reproduction/TRIANGLE.md) ([C source example](examples/sgx535-triangle/README.md)) and ran [restricted GLXGears tests](docs/reproduction/GLXGEARS.md) on the Mini 12.
 - **Wayland and XWayland:** [Wayland on Intel GMA 500 (Poulsbo)](docs/wayland-intel-gma500-poulsbo.md) covers the Mini 12 dual-display test, with an external 1080p monitor at 60 Hz. The desktop result used CPU rendering.
 - **Hybrid Rendering Engine (HRE):** reMESA splits rendering work between the Atom and SGX535. Game compatibility and OpenGL 2.1 / GLES 2.0 coverage are still in development.
 
