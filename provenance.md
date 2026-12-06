@@ -6,7 +6,7 @@
 > **Reference device:** Dell Inspiron Mini 12 (Intel Atom Z520)  
 > **Document date:** 2026-11-17
 
-> For the video decoder and Gallium integration, start with [MSVDX and Vitrail Video provenance](docs/msvdx-provenance.md).
+> For the video decoder and Gallium integration, start with [reMESA MSVDX video provenance](docs/msvdx-provenance.md).
 
 ## 1. Purpose and scope
 
