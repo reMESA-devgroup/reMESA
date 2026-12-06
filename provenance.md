@@ -6,6 +6,8 @@
 > **Reference device:** Dell Inspiron Mini 12 (Intel Atom Z520)  
 > **Document date:** 2026-11-17
 
+> For the video decoder and Gallium integration, start with [MSVDX and Vitrail Video provenance](docs/msvdx-provenance.md).
+
 ## 1. Purpose and scope
 
 This document records the origins, use, restrictions and uncertainty associated with the historical source code, vendor binaries, research tools, AI assistance and experimental evidence consulted during reMESA development. It is intended to help maintainers and prospective reviewers trace technical claims to their supporting material.
