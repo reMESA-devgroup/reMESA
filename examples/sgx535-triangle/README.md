@@ -19,8 +19,16 @@ cc -std=c11 -Wall -Wextra -Werror -O2 \
   examples/sgx535-triangle/frozen_triangle_one_shot_response.c \
   -o /tmp/remesa-triangle-client
 python3 tools/reproduction/verify.py triangle
+python3 examples/sgx535-triangle/preview.py triangle.ppm
 ```
 
-The first command builds the client only. The Python command checks the archived render; it does not submit work to the GPU.
+The first command builds the client only. The verification command checks the archived render. The preview command checks the original readback's SHA-256 and writes a 512×512 nearest-neighbor preview. Neither command submits work to the GPU.
 
 For a **new physical render**, start with the [triangle reproduction guide](../../docs/reproduction/TRIANGLE.md). This client targets the private ioctl on the exact experimental driver, not stock `gma500_gfx` or any arbitrary current build. Building the source does not select or authorize a new hardware run. Use the documented setup and fresh bindings; never reuse the archived boot identity or authorization.
+
+## Follow the October procedure
+
+- [Exact source, build, boot and single-run procedure](../../docs/phase8/FIRE3-TRIANGLE-REPRODUCTION.md)
+- [SHA-256 manifest for the archived materials](../../docs/phase8/FIRE3-TRIANGLE-REPRODUCTION.json)
+- [Verified CPU/Xorg presentation on the Mini's LVDS panel](../../docs/reproduction/DISPLAY.md)
+- [Direct scanout status and what must be verified](DIRECT-SCANOUT.md)
