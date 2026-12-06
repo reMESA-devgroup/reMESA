@@ -25,8 +25,4 @@ The table match does not establish the origin of every fixed command block, desc
 
 ## Hardware results and their limits
 
-I got 24 bit-exact I/P frames through Gallium/VA-API as root on my Dell Mini 12. After the EACCES fix I got one bit-exact frame without root. Then the next frame hit an MMU fault. So yes, the decoder ran without root, but I haven't shown continuous playback or isolation between clients. Matching pixels don't tell you where the code came from.
-
-## Separate note: reMESA PDS Disassembly
-
-My reMESA PDS disassembler does **not** incorporate proprietary third-party code. The [public history](https://github.com/reMESA-devgroup/reMESA/commit/4227b6a928bb1906a1b390e44984e179432ecb64) describes it as an unpublished reMESA research tool, separate from the vendor-backed Imagination **USSE** decoder. When I wrote “proprietary to reMESA,” I meant it was my own unpublished tool, not that it used vendor code. I haven't published its source for independent review. I'm talking about this disassembler specifically, not the other SGX tools or the MSVDX research above.
+The corruption RGB burger and the MMU fault disappeared now Potato500 MSVDX can decode video continuously 
