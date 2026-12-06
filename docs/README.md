@@ -34,7 +34,7 @@ Start with the [technical map](TECHNICAL-MAP.md) for memory, PDS/USSE, rasteriza
 
 ## Mesa upstream plan
 
-**reMESA** remains the name of the independent project. **Vitrail** (`vitrail`) is the proposed name for its Gallium driver in Mesa upstream. It is a proposal, not an accepted Mesa driver or a rename of this repository or its code.
+**reMESA** is the name of the independent project and its experimental MSVDX video driver. The upstream plan below is a proposal, not an accepted Mesa driver.
 
 The proposed submission order is:
 
