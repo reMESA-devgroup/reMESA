@@ -10,6 +10,9 @@ retirement were recorded for the same operation as the response, capsule and
 readback. This is a rendering result; the physical-display publication was a
 separate experiment.
 
+To read the C client and follow it into the driver, start with the
+[SGX535 triangle source example](../../examples/sgx535-triangle/README.md).
+
 ## Verify the preserved result
 
 ```sh
