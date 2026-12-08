@@ -40,7 +40,7 @@ The archived panel demo used CPU/Xorg presentation. [Direct SGX scanout is not y
 
 <p align="center">
   <img src="assets/screenshots/remesa-mini12-dual-display.jpg" width="400" alt="Dell Mini 12 and an external monitor showing the reMESA desktop">
-  <img src="assets/screenshots/remesa-es2gears.png" width="400" alt="es2gears on the reMESA desktop">
+  <img src="assets/screenshots/remesa-es2gears.png" width="400" alt="es2gears on the reMESA desktop ( I suspect someone is looking at the repository to implement it in parallel )">
 </p>
 
 <p align="center"><em>Mini 12 with two displays · es2gears on reMESA Desktop</em></p>
