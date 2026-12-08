@@ -20,6 +20,12 @@ An independent, experimental Linux graphics driver for **Intel GMA 500 (Poulsbo 
 - **Wayland and XWayland:** [Wayland on Intel GMA 500 (Poulsbo)](docs/wayland-intel-gma500-poulsbo.md) covers the Mini 12 dual-display test, with an external 1080p monitor at 60 Hz. The desktop result used CPU rendering.
 - **Hybrid Rendering Engine (HRE):** reMESA splits rendering work between the Atom and SGX535. Game compatibility and OpenGL 2.1 / GLES 2.0 coverage are still in development.
 
+## Explore the November Gallium/NIR scene
+
+The [archived Gallium/NIR example](examples/sgx535-gallium/README.md) includes the original
+client and supervisor for a restricted SGX535 draw, verified on the Mini 12
+at 1280×800 and 640×640. This is not a complete 3D driver.
+
 ## Reproduce the October triangle
 
 The SGX535 drew 120 magenta pixels into a 32×32 buffer on the Mini 12. Here's how the driver reports the result of the fixed draw to userspace:
