@@ -47,7 +47,7 @@ The archived panel demo used CPU/Xorg presentation. [Direct SGX scanout is not y
 
 ## Installation
 
-Packaged builds, supported configurations, and rollback instructions will be listed in [GitHub Releases](https://github.com/reMESA-devgroup/reMESA/releases) when ready. For now, testing is coordinated case by case. Keep your normal boot entry available and don't install an experimental kernel module on an unverified kernel.
+Packaged builds, supported configurations, and rollback instructions will be listed in [GitHub Releases](https://github.com/reMESA-devgroup/reMESA/releases) when ready ( It will probably be in the APT, but not the remesa apt ). For now, testing is coordinated case by case. Keep your normal boot entry available and don't install an experimental kernel module on an unverified kernel.
 
 ## Contribute
 
