@@ -1,0 +1,207 @@
+#define _POSIX_C_SOURCE 200809L
+
+#include "sgx544/capabilities.h"
+#include "sgx544/registers.h"
+#include "sgx544/stream.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static void
+test_le32(void)
+{
+    const uint8_t bytes[] = {0x78, 0x56, 0x34, 0x12};
+    uint8_t encoded[4] = {0};
+    assert(sgx544_read_le32(bytes) == UINT32_C(0x12345678));
+    sgx544_write_le32(encoded, UINT32_C(0x89abcdef));
+    assert(encoded[0] == 0xef && encoded[1] == 0xcd &&
+           encoded[2] == 0xab && encoded[3] == 0x89);
+}
+
+static void
+test_ccb_records(void)
+{
+    uint8_t input[SGX544_CCB_RECORD_BYTES * 2u] = {0};
+    struct sgx544_ccb_record records[2];
+    size_t count = 99;
+
+    sgx544_write_le32(input, UINT32_C(0x11223344));
+    sgx544_write_le32(input + 7u * 4u, UINT32_C(0xabcdef01));
+    sgx544_write_le32(input + SGX544_CCB_RECORD_BYTES,
+                      UINT32_C(0x55667788));
+    assert(sgx544_parse_ccb_records(input, sizeof(input), records, 2,
+                                    &count) == SGX544_OK);
+    assert(count == 2);
+    assert(records[0].words[0] == UINT32_C(0x11223344));
+    assert(records[0].words[7] == UINT32_C(0xabcdef01));
+    assert(records[1].words[0] == UINT32_C(0x55667788));
+    assert(sgx544_parse_ccb_records(input, sizeof(input) - 1u, records, 2,
+                                    &count) == SGX544_TRUNCATED);
+    assert(sgx544_parse_ccb_records(input, sizeof(input), records, 1,
+                                    &count) == SGX544_OUTPUT_TOO_SMALL);
+    assert(sgx544_parse_ccb_records(input, sizeof(input), records, 2,
+                                    NULL) == SGX544_INVALID_ARGUMENT);
+}
+
+static void
+test_kick_lists(void)
+{
+    uint8_t input[0x2a0] = {0};
+    struct sgx544_kick_lists lists;
+
+    sgx544_write_le32(input + 0x30u, 1);
+    sgx544_write_le32(input + 0x34u, 1);
+    sgx544_write_le32(input + SGX544_KICK_LIST_A_OFFSET, 0x1000);
+    sgx544_write_le32(input + SGX544_KICK_LIST_A_OFFSET + 4u, 0x1100);
+    sgx544_write_le32(input + SGX544_KICK_LIST_A_OFFSET + 8u, 0x42);
+    sgx544_write_le32(input + SGX544_KICK_LIST_B_OFFSET, 0x2000);
+    sgx544_write_le32(input + SGX544_KICK_LIST_B_OFFSET + 4u, 0x2200);
+    sgx544_write_le32(input + SGX544_KICK_LIST_B_OFFSET + 8u, 0x52);
+
+    assert(sgx544_parse_kick_lists(input, sizeof(input), &lists) == SGX544_OK);
+    assert(lists.count_a == 1 && lists.count_b == 1);
+    assert(lists.list_a[0].words[2] == 0x42);
+    assert(lists.list_b[0].words[2] == 0x52);
+    sgx544_write_le32(input + 0x30u, SGX544_KICK_LIST_A_MAX + 1u);
+    assert(sgx544_parse_kick_lists(input, sizeof(input), &lists) ==
+           SGX544_INVALID_COUNT);
+    sgx544_write_le32(input + 0x30u, 0);
+    sgx544_write_le32(input + 0x34u, SGX544_KICK_LIST_B_MAX + 1u);
+    assert(sgx544_parse_kick_lists(input, sizeof(input), &lists) ==
+           SGX544_INVALID_COUNT);
+    sgx544_write_le32(input + 0x34u, 1);
+    assert(sgx544_parse_kick_lists(input, SGX544_KICK_LIST_B_OFFSET + 8u,
+                                   &lists) == SGX544_TRUNCATED);
+}
+
+static void
+test_staging_block(void)
+{
+    uint8_t input[SGX544_STAGE_BYTES] = {0};
+    struct sgx544_staging_block block;
+
+    sgx544_write_le32(input + 4u, 1);
+    sgx544_write_le32(input + 8u, 1);
+    sgx544_write_le32(input + SGX544_STAGE_LIST_A_OFFSET, 0xdeadbeef);
+    sgx544_write_le32(input + SGX544_STAGE_LIST_A_OFFSET + 4u, 0x1234);
+    sgx544_write_le32(input + SGX544_STAGE_LIST_B_OFFSET, 0xfacefeed);
+    sgx544_write_le32(input + SGX544_STAGE_LIST_B_OFFSET + 4u, 0x5678);
+
+    assert(sgx544_parse_staging_block(input, sizeof(input), &block) ==
+           SGX544_OK);
+    assert(block.count_a == 1 && block.count_b == 1);
+    assert(block.list_a[0].words[0] == UINT32_C(0xdeadbeef));
+    assert(block.list_b[0].words[1] == 0x5678);
+    assert(sgx544_parse_staging_block(input, sizeof(input) - 1u, &block) ==
+           SGX544_TRUNCATED);
+    sgx544_write_le32(input + 8u, SGX544_KICK_LIST_B_MAX + 1u);
+    assert(sgx544_parse_staging_block(input, sizeof(input), &block) ==
+           SGX544_INVALID_COUNT);
+}
+
+static void
+test_raw_byte_roundtrip(void)
+{
+    uint8_t source[257];
+    uint8_t decoded[257];
+    size_t n;
+
+    for (n = 0; n < sizeof(source); ++n)
+        source[n] = (uint8_t)((n * 73u + 19u) & 0xffu);
+    for (n = 0; n <= sizeof(source); ++n) {
+        FILE *text = tmpfile();
+        size_t written = 999;
+        enum sgx544_status status;
+        assert(text != NULL);
+        assert(sgx544_disassemble_bytes(source, n, text) == SGX544_OK);
+        rewind(text);
+        status = sgx544_assemble_bytes(text, decoded, sizeof(decoded),
+                                       &written);
+        if (status != SGX544_OK)
+            fprintf(stderr, "raw roundtrip failed at size %zu: %s\n", n,
+                    sgx544_status_string(status));
+        assert(status == SGX544_OK);
+        assert(written == n);
+        assert(memcmp(source, decoded, n) == 0);
+        fclose(text);
+    }
+}
+
+static void
+test_byte_assembler_errors(void)
+{
+    uint8_t output[2];
+    size_t written = 0;
+    FILE *text = tmpfile();
+    assert(text != NULL);
+    fputs(".byte 0x01, 0x100\n", text);
+    rewind(text);
+    assert(sgx544_assemble_bytes(text, output, sizeof(output), &written) ==
+           SGX544_INVALID_TEXT);
+    fclose(text);
+
+    text = tmpfile();
+    assert(text != NULL);
+    fputs(".byte 0x01, 0x02, 0x03\n", text);
+    rewind(text);
+    assert(sgx544_assemble_bytes(text, output, sizeof(output), &written) ==
+           SGX544_OUTPUT_TOO_SMALL);
+    fclose(text);
+
+    text = tmpfile();
+    assert(text != NULL);
+    fputs(".byte\n", text);
+    rewind(text);
+    assert(sgx544_assemble_bytes(text, output, sizeof(output), &written) ==
+           SGX544_INVALID_TEXT);
+    fclose(text);
+}
+
+static void
+test_evidence_gates(void)
+{
+    const struct sgx544_revision_info *revision = sgx544_revision_p5200();
+    const struct sgx544_register_description *registers;
+    const struct sgx544_register_description *public_registers;
+    const struct sgx544_bitfield_description *public_fields;
+    size_t count;
+    size_t public_count;
+    size_t field_count;
+
+    assert(strcmp(revision->driver_revision, "SGX544_115") == 0);
+    assert(!revision->usse2_isa_decoded);
+    assert(!revision->pds_isa_decoded);
+    assert(!revision->physical_rendering_verified);
+    assert(!sgx544_nir_backend_has_native_lowering("fadd"));
+    assert(!sgx544_nir_backend_has_native_lowering("anything"));
+    registers = sgx544_registers(&count);
+    assert(count == 2);
+    assert(registers[0].offset == 0x8ac8u);
+    assert(registers[0].evidence == SGX544_EVIDENCE_INFERRED);
+    assert(registers[1].offset == 0x8ac0u);
+    assert(registers[1].evidence == SGX544_EVIDENCE_CONFIRMED_STATIC);
+    public_registers = sgx544_public_register_candidates(&public_count);
+    assert(public_count == 5);
+    assert(public_registers[4].offset == 0x0ac8u);
+    assert(public_registers[4].evidence == SGX544_EVIDENCE_PUBLIC_REFERENCE);
+    public_fields = sgx544_public_bitfield_candidates(&field_count);
+    assert(field_count == 23);
+    assert(public_fields[0].register_offset == 0x0024u);
+    assert(public_fields[0].lsb == 24u && public_fields[0].width == 8u);
+}
+
+int
+main(void)
+{
+    test_le32();
+    test_ccb_records();
+    test_kick_lists();
+    test_staging_block();
+    test_raw_byte_roundtrip();
+    test_byte_assembler_errors();
+    test_evidence_gates();
+    puts("SGX544 host contracts: PASS");
+    return 0;
+}

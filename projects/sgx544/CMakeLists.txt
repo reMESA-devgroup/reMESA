@@ -1,0 +1,60 @@
+cmake_minimum_required(VERSION 3.16)
+project(sgx544_re C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+add_library(sgx544 STATIC
+    src/phas.c
+    src/clip.c
+    src/stream.c
+    src/isa_bytes.c
+    src/registers.c
+    src/capabilities.c)
+target_include_directories(sgx544 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(sgx544 PRIVATE -Wall -Wextra -Wpedantic -Werror)
+
+add_executable(sgx544-inspect tools/sgx544_inspect.c)
+target_link_libraries(sgx544-inspect PRIVATE sgx544)
+target_compile_options(sgx544-inspect PRIVATE -Wall -Wextra -Wpedantic -Werror)
+
+enable_testing()
+add_executable(test_sgx544 tests/host/test_sgx544.c)
+target_link_libraries(test_sgx544 PRIVATE sgx544)
+target_compile_options(test_sgx544 PRIVATE -Wall -Wextra -Wpedantic -Werror)
+add_test(NAME sgx544-host-contracts COMMAND test_sgx544)
+
+target_compile_options(test_sgx544 PRIVATE -UNDEBUG)
+add_executable(test_clip tests/host/test_clip.c)
+target_compile_options(test_clip PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_clip PRIVATE sgx544)
+add_test(NAME clip-links COMMAND test_clip)
+set(SGX544_SRV_INIT "" CACHE FILEPATH "Local P5200 init ELF for optional static tests")
+if(SGX544_SRV_INIT)
+    file(SHA256 "${SGX544_SRV_INIT}" init_digest)
+    if(NOT init_digest STREQUAL "e1ec4288c01520aca8d590339220b5b33f8f1f4ddd57b517dd35e52a192e6c78")
+        message(FATAL_ERROR "Unrecognized P5200 init binary")
+    endif()
+    add_test(NAME clip-local-template COMMAND test_clip "${SGX544_SRV_INIT}")
+endif()
+
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME phas-roundtrip COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/host/test_phas.py"
+        $<TARGET_FILE:sgx544-inspect> ${SGX544_SRV_INIT})
+endif()
+
+target_sources(sgx544 PRIVATE src/vector.c)
+add_executable(test_vector tests/host/test_vector.c)
+target_compile_options(test_vector PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_vector PRIVATE sgx544)
+add_test(NAME vector-masks COMMAND test_vector)
+
+if(Python3_Interpreter_FOUND)
+    foreach(tool triangle_packet usse_compare)
+        add_test(NAME ${tool} COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_${tool}.py")
+    endforeach()
+endif()
