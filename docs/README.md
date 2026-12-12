@@ -44,6 +44,8 @@ The proposed submission order is:
 
 ## History and evidence
 
+- [Archived lab notes and early reports](https://github.com/reMESA-devgroup/reMESA/tree/7068bd04c697b1818f3c2bb65984d201b9189d3e/docs): browse the original files at their old paths.
+
 - [Previous full project README](https://github.com/reMESA-devgroup/reMESA/blob/201e40d8176df6015222a7dab77ac0c4cc6c8e08/README.md): desktop components, architecture notes, roadmap, and acknowledgments.
 - [October 6 milestone record](CURRENT-STATUS.json): despite its filename, this JSON describes the old fixed workload as of 2026-10-06.
 - [November 13 checkpoint](phase9/BETA-STATUS-20261113.md) and [evidence summary](phase9/BETA-STATUS-20261113.json): a historical development target, not a release.
