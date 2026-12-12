@@ -1,0 +1,61 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GT-P5200 • Teste 3D</title>
+<style>body{font:18px sans-serif;background:#101d2b;color:#eef7ff;margin:6%;max-width:680px}button,textarea{font:inherit;padding:12px}button{background:#70e1c5;border:none;border-radius:6px}textarea{display:block;margin-top:18px;width:95%;font:15px monospace}canvas{vertical-align:middle}</style>
+<h1>GT-P5200 · Teste 3D</h1>
+<p>Execute e envie o texto abaixo junto com o número da compilação em Configurações → Sobre o dispositivo. O teste funciona localmente.</p>
+<button onclick="run()">Executar teste</button> <canvas id="c" width="32" height="32"></canvas>
+<textarea id="log" rows="17" readonly onclick="this.select()"></textarea>
+<script>
+var vertex="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+var prefix="precision mediump float;uniform vec4 u,v,w;uniform sampler2D t;void main(){gl_FragColor=";
+var tests=[
+["mov","u",[64,128,191,255]],
+["add","u+v",[128,191,255,255]],
+["mul","u*v",[16,32,48,0]],
+["mad","u*v+w",[80,96,112,255]],
+["swizzle","u.bgra",[191,128,64,255]],
+["tex","texture2D(t,u.xy)",[20,120,240,255]]];
+function run(){
+var log=document.getElementById('log');log.value="P5200 WebGL 1 / v1\n";
+function say(s){log.value+=s+"\n";}
+try{
+var g=document.getElementById('c').getContext('webgl',{antialias:false,alpha:true,preserveDrawingBuffer:true});
+if(!g)throw Error("WebGL indisponível");
+var e=g.getExtension('WEBGL_debug_renderer_info');
+var r=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER);
+say(r);say(g.getParameter(g.VERSION));say(g.getParameter(g.SHADING_LANGUAGE_VERSION));
+if(/swiftshader|llvmpipe|softpipe|software/i.test(r))throw Error("Renderizador por software");
+if(!/SGX *544/i.test(r))say("SGX544 não identificada pelo navegador");
+function shader(type,src){
+var s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);
+if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));
+return s;}
+g.disable(g.DITHER);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());
+g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,0,1]),g.STATIC_DRAW);
+g.bindTexture(g.TEXTURE_2D,g.createTexture());
+g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);
+g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array([20,120,240,255]));
+var vs=shader(g.VERTEX_SHADER,vertex);
+tests.forEach(function(q){
+try{
+var p=g.createProgram();g.attachShader(p,vs);
+var fs=shader(g.FRAGMENT_SHADER,prefix+q[1]+";}");
+g.attachShader(p,fs);g.bindAttribLocation(p,0,"a");g.linkProgram(p);
+if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
+g.useProgram(p);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+g.uniform4f(g.getUniformLocation(p,"u"),.25,.5,.75,1);
+g.uniform4f(g.getUniformLocation(p,"v"),.25,.25,.25,0);
+g.uniform4f(g.getUniformLocation(p,"w"),.25,.25,.25,1);
+g.clearColor(0,0,0,1);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLES,0,3);
+var a=new Uint8Array(4),b=new Uint8Array(4);
+g.readPixels(16,16,1,1,g.RGBA,g.UNSIGNED_BYTE,a);
+g.readPixels(1,30,1,1,g.RGBA,g.UNSIGNED_BYTE,b);
+var err=g.getError(),ok=!err&&!g.isContextLost();
+for(var i=0;i<4;i++)if(Math.abs(a[i]-q[2][i])>2||b[i]!=(i==3?255:0))ok=false;
+say(q[0]+" "+(ok?"OK":"DIVERGIU")+" "+Array.prototype.join.call(a,",")+" fundo="+Array.prototype.join.call(b,",")+" GL="+err);
+g.deleteShader(fs);g.deleteProgram(p);
+}catch(x){say(q[0]+" "+x);}
+});
+}catch(x){say(String(x));}}
+</script></html>

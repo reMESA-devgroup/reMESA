@@ -10,16 +10,34 @@ I'm also working on [SGX535-reMESA](https://github.com/gabrieelgama/SGX535-reMES
 
 ## Where things stand
 
-This is **early reverse-engineering research**, not a working SGX544 driver. No independent GPU command submission, framebuffer rendering, or Mesa conformance has been demonstrated on SGX544 yet.
+**r213: we can reproduce one piece of the P5200 draw stream offline. No, the potato isn't drawing triangles on its own yet. 💀**
 
-From analysis of the original 32-bit x86 PowerVR OpenGL ES library, I've found:
+The target for this round is the Samsung GT-P5200, **SGX544_115**, with Android DDK 1.12.2701748 as the reference. The little host tool now writes the six dwords I traced in one GLES VDM emitter. That's a concrete chunk of work, but it isn't a whole draw. The inputs in the fixture are made up. We don't map them to GPU memory, touch the kernel, or send them to the chip.
 
-- The `glCompileShader` entry point and its indirect compiler callback.
-- Dynamic loading of `libglslcompiler.so` through PowerVR's library loader.
-- The `GLSLCompileToUniflex` compiler entry point and related lifecycle callbacks.
-- UniPatch initialization and some shader-object cleanup/allocation paths.
+What landed:
 
-That's a useful starting point, but it doesn't mean we've found the final USSE machine-code encoder. See [the findings](docs/FINDINGS.md) for what is confirmed, inferred, and still unknown.
+- A C11 library and `sgx544-inspect` for parsing selected stream/register structures and working with the observed PHAS forms and vector fields. These are not a full USSE2 or PDS assembler.
+- A six-dword [VDM fragment writer](tools/triangle_packet.py) and a synthetic fixture. The [triangle notes](INDEPENDENT-TRIANGLE.md) show exactly where each word came from.
+- [Clear-clip notes](docs/3D-CLIP.md) with three PDS/USE address links from the original init path. Clear-clip is an init workaround, not an attribute-fetch program.
+- An offline [USSE comparison tool](tools/usse_compare.py). It keeps P5200 and PS Vita observations separate; sharing a PowerVR name isn't proof that the encodings transfer.
+- Two [device reference probes](tests/device/), written for the driver already installed on the tablet. They can't test the independent command path, because that path doesn't exist yet.
+
+The earlier compiler work is still relevant: `glCompileShader`, the dynamic `libglslcompiler.so` loader, the `GLSLCompileToUniflex` entry point, and the UniPatch lifecycle give us places to follow the shader path. See the [findings](docs/FINDINGS.md). Finding the entry point is not the same as finding or implementing the machine-code encoder.
+
+## Try it on the host
+
+From `projects/sgx544`, with a C11 compiler, CMake 3.16+ and Python 3.8+:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j2
+ctest --test-dir build --output-on-failure
+python3 tools/triangle_packet.py tests/host/triangle-input.json triangle-out
+```
+
+`triangle-out` must be a new directory. The generator writes a 24-byte little-endian fragment and `record.json`, which records the raw inputs and all six words. If you're checking the included fixture, the words are `81c00003 00001000 01000000 003fffff 00000200 00000003`. Passing that test means we can pack those words correctly on a host; it doesn't mean they're safe to submit or that a pixel changed.
+
+The standard suite doesn't need Samsung files. The separate [optional clear-clip test](docs/3D-CLIP.md#reproduce-from-the-project-root) accepts only a matching local ELF by SHA-256. For what changed in this import and what I'd test next, see the [r213 notes](docs/RELEASE-NOTES-R213.md).
 
 ## What I'm trying to do
 
