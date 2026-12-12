@@ -23,6 +23,22 @@ The table match does not establish the origin of every fixed command block, desc
 - **`psb_drv_video.so` and Dell OEM driver packages:** I used these as references to understand how the original driver talked to the hardware. The MSVDX notes identify the shared object as VA ABI 0.29, SHA-256 `f0103b67f8c7bc522fe67bdb0d0fc47c0e15cd1a08963aebe07e1a1176c6495b`. Neither is needed to build the driver. I'm not reproducing any Dell or Intel OEM code or disassembly here. I don't have a separate generic Intel Windows 7 package to list as a source.
 - **MSVDX firmware:** The candidate loads external `/lib/firmware/remesa/msvdx_fw.bin` for hardware decode. It is not needed to build or run the host tests. The recorded 15,564-byte image, SHA-256 `61e799209466adbfbad9202611c3d496e6e253472118870b07f16807d4345c55`, and its Intel binary-use notice match the historical ALT Linux package examined by the project. The kernel loader's license does not apply to the firmware. The [linux-firmware proposal](https://lore-kernel.gnuweeb.org/linux-firmware/CAFGNeahvpgX%2BMfxezR5FGtTaFC_c63BEzqgS9uXm31-6mu8dXw%40mail.gmail.com/T/) hasn't been merged as far as I know. That's not the same as a rejection, and I'm not claiming redistribution has been approved.
 
+## Other references I used
+
+- **MSVDX:** I used Intel/Imagination's [historical `psb_video` userspace](https://android.googlesource.com/platform/hardware/intel/img/psb_video/+/b89bcc9ae9e5fe7187f6bc62f171c8cce0b4e489/src/) and [libva](https://github.com/intel/libva) as references for the H.264 command path, slices, bitstream, and picture references. `psb_video` covers more than one chipset, so I do not treat its register definitions as interchangeable with Poulsbo's. The [PSB kernel driver](https://github.com/gregkh/psb-kmp/tree/98b5307e5158a9ac401b29128ddd1184ae06b4d7) shows how the host handled firmware completion messages and fences.
+- **Poulsbo display and scanout:** I consulted the [Intel SCH datasheet](https://www.mouser.com/pdfdocs/82US15Wdatasheet.pdf) and Intel's [EMGD Overlay2 code](https://github.com/EMGD-Community/intel-binaries-linux/blob/e6884ec2eaaf1afe88d5ff9dd44d70403525be5b/drm/emgd/video/overlay/plb/ovl2_plb.c). Overlay2 is the display path, not the MSVDX decoder.
+- **SGX535 (separate 3D work):** I consulted Linux's `gma500`, historical Intel EMGD and IEGD material, public Series5 DDK references, and Garnet's USSE disassembler, [credited in the project](https://github.com/gabrieelgama/poulsbodriver). Old Windows drivers and legacy binaries were comparison material. See the [main provenance page](../provenance.md) for the 3D side.
+- **MTX research:** I consulted the [TRACE32 META manual](https://www2.lauterbach.com/pdf/debugger_meta.pdf) and [META/MiniM instruction reference](https://docs.alexrp.com/metag/meta_htp_insns.pdf). Neither establishes that I successfully disassembled the MSVDX 0.30 firmware.
+
+## Private tools I used
+
+- **reMESA Private Qualify Suite** — my private qualification tooling
+- **reMESA Private USSE + USSE2 Disassembler** — my private shader disassembly tool for the 3D work, not an MSVDX MTX disassembler
+
+I used these as internal tools. No proprietary material was used to develop either tool. I'm listing them for provenance; the tools themselves aren't included here.
+
 ## Hardware results and their limits
+
+HD decode puts real pressure on Poulsbo's shared memory bandwidth. Figure 10 in the [Intel Technology Journal](https://www.intel.com/content/dam/www/public/us/en/documents/research/2009-vol13-iss-1-intel-technology-journal.pdf#page=16) shows PCIe write throughput dipping during 720p24 hardware decode. Intel traced those dips to memory bandwidth. That test doesn't establish a hard 30 fps limit. Intel's [separate US15W video decode paper](https://manuals.plus/m/c16d5cca98cc4704e057c81825c1a59223ca021df9b726dae47decfb674fbc84) lists maximum rates by codec and resolution, not one limit for the entire decoder.
 
 The corruption RGB burger and the MMU fault disappeared now Potato500 MSVDX can decode video continuously 
