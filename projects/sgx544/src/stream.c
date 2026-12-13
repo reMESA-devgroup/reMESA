@@ -45,6 +45,21 @@ sgx544_parse_ccb_records(const uint8_t *bytes, size_t size,
     return SGX544_OK;
 }
 
+enum sgx544_status
+sgx544_ccb_record_view(const struct sgx544_ccb_record *record,
+                       struct sgx544_ccb_command_view *out)
+{
+    size_t i;
+
+    if (record == NULL || out == NULL)
+        return SGX544_INVALID_ARGUMENT;
+    out->service_address = record->words[0];
+    out->cache_control = record->words[1];
+    for (i = 0; i < 6u; ++i)
+        out->data[i] = record->words[i + 2u];
+    return SGX544_OK;
+}
+
 static enum sgx544_status
 parse_counted_records(const uint8_t *bytes, size_t size, size_t count_offset,
                      size_t records_offset, uint32_t max_count,
@@ -162,6 +177,7 @@ sgx544_status_string(enum sgx544_status status)
     case SGX544_IO_ERROR: return "stream I/O error";
     case SGX544_INVALID_LAYOUT: return "inconsistent capture layout";
     case SGX544_INVALID_TEXT: return "invalid assembly text";
+    case SGX544_UNKNOWN_ENCODING: return "unknown instruction or emitter encoding";
     }
     return "unknown status";
 }

@@ -34,3 +34,9 @@ core
 # Local notes and private captures
 private/
 local/
+
+# Out-of-tree CMake builds created inside this workbench
+/build*/
+/CMakeFiles/
+/CMakeCache.txt
+/Testing/

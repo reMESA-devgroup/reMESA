@@ -2,71 +2,102 @@
 
 *Making a 2012 PowerVR potato earn its pixels again 🥹*
 
-An experimental, open-source Mesa/Gallium driver project for the **PowerVR SGX544**.
+I'm working toward an independent Linux and Mesa driver for the PowerVR
+SGX544. The target here is the Samsung GT-P5200 (SGX544_115), with Android DDK
+1.12.2701748 as the reference. Thanks to Incogninto for sharing the Android
+PowerVR binaries used in the research. The binaries are not in this repo.
 
-**Special thanks to Incogninto** for sharing the Android PowerVR driver binaries that made this investigation possible.
+[Leia em português](docs/README.pt-BR.md).
 
-I'm also working on [SGX535-reMESA](https://github.com/gabrieelgama/SGX535-reMESA), which started as an attempt to bring hardware-accelerated 3D graphics back to Intel's Poulsbo chipset. Now I'm giving the SGX544 a shot too.
+## What changed in r235
 
-## Where things stand
+The P5200 libraries are stripped, but `libusc` still has seven calls to
+`__assert2`. Their diagnostic strings give us six names from the internal
+assembler. The table in [Names retained in libusc](docs/LIBUSC-RETAINED-NAMES.md)
+shows where each name came from. We didn't recover a symbol table or the missing
+debug file.
 
-**r213: we can reproduce one piece of the P5200 draw stream offline. No, the potato isn't drawing triangles on its own yet. 💀**
+The workbench now has more pieces of USSE2 and PDS: raw vector operand selectors,
+a fragment word emitter, PDS setup helpers, and two texture-state routines. When
+we know where bits go but not what the GPU calls the field, the notes keep the
+raw name. The original six-dword VDM fragment is still useful, but it hasn't
+been submitted to the GPU. No, the potato isn't drawing triangles on its own yet.
 
-The target for this round is the Samsung GT-P5200, **SGX544_115**, with Android DDK 1.12.2701748 as the reference. The little host tool now writes the six dwords I traced in one GLES VDM emitter. That's a concrete chunk of work, but it isn't a whole draw. The inputs in the fixture are made up. We don't map them to GPU memory, touch the kernel, or send them to the chip.
+## Build and run the host checks
 
-What landed:
-
-- A C11 library and `sgx544-inspect` for parsing selected stream/register structures and working with the observed PHAS forms and vector fields. These are not a full USSE2 or PDS assembler.
-- A six-dword [VDM fragment writer](tools/triangle_packet.py) and a synthetic fixture. The [triangle notes](INDEPENDENT-TRIANGLE.md) show exactly where each word came from.
-- [Clear-clip notes](docs/3D-CLIP.md) with three PDS/USE address links from the original init path. Clear-clip is an init workaround, not an attribute-fetch program.
-- An offline [USSE comparison tool](tools/usse_compare.py). It keeps P5200 and PS Vita observations separate; sharing a PowerVR name isn't proof that the encodings transfer.
-- Two [device reference probes](tests/device/), written for the driver already installed on the tablet. They can't test the independent command path, because that path doesn't exist yet.
-
-The earlier compiler work is still relevant: `glCompileShader`, the dynamic `libglslcompiler.so` loader, the `GLSLCompileToUniflex` entry point, and the UniPatch lifecycle give us places to follow the shader path. See the [findings](docs/FINDINGS.md). Finding the entry point is not the same as finding or implementing the machine-code encoder.
-
-## Try it on the host
-
-From `projects/sgx544`, with a C11 compiler, CMake 3.16+ and Python 3.8+:
+Requirements: CMake, a C11 compiler, and Python 3 for the Python-based checks.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j2
 ctest --test-dir build --output-on-failure
-python3 tools/triangle_packet.py tests/host/triangle-input.json triangle-out
 ```
 
-`triangle-out` must be a new directory. The generator writes a 24-byte little-endian fragment and `record.json`, which records the raw inputs and all six words. If you're checking the included fixture, the words are `81c00003 00001000 01000000 003fffff 00000200 00000003`. Passing that test means we can pack those words correctly on a host; it doesn't mean they're safe to submit or that a pixel changed.
+These checks run on the CPU. Passing them says that the implemented host-side
+logic behaves as expected for its test cases; it does not show that the GPU
+accepts the data or that any graphics are rendered.
 
-The standard suite doesn't need Samsung files. The separate [optional clear-clip test](docs/3D-CLIP.md#reproduce-from-the-project-root) accepts only a matching local ELF by SHA-256. For what changed in this import and what I'd test next, see the [r213 notes](docs/RELEASE-NOTES-R213.md).
+## What is still missing
 
-## What I'm trying to do
+The complete USSE2 and PDS instruction sets are not decoded. The project also
+does not yet have a complete geometry command format, shader pair, initialized
+render target, GPU memory-management path, DRM submission code, Gallium driver,
+or physical rendering result. NIR, EGL, GBM, DMA-BUF, and Wayland integration
+are not implemented. No software renderer is used as a substitute.
 
-Build an independent Mesa/Gallium driver, learn how SGX544 programs are compiled and submitted, and eventually test real rendering on hardware. Some infrastructure from SGX535-reMESA may be reusable, but SGX544 differences need their own verification.
+For the current first-triangle status and the exact gaps, see
+[Independent triangle](INDEPENDENT-TRIANGLE.md).
 
-I don't own an SGX544 device. The initial binaries came from Incogninto; hardware testing depends on future access and coordination.
+## Where to start reading
 
-## Research notes
+- [Architecture overview](docs/SGX544-ARCHITECTURE.md): what is known about the
+  hardware and the observed P5200 driver path.
+- [Evidence coverage](docs/COVERAGE.md): implemented, partial, and unknown
+  areas at a glance.
+- [USSE2 and PDS status](docs/USSE2-PDS-STATUS.md): confirmed shader-related
+  fields and the limits of the current findings.
+- [Raw fragment code generation](docs/USSE-FRAGMENT-CODEGEN.md): one
+  evidence-backed word emitter used in the GLES fragment setup path, with no
+  architectural opcode names assigned.
+- [Names retained in `libusc`](docs/LIBUSC-RETAINED-NAMES.md): assertion strings
+  that reveal internal compiler helper names and a few additional field facts.
+- [Texture-state constants](docs/TEXTURE-STATE-CONSTANTS.md): the two raw
+  texture-parameter helpers, their binary provenance, and remaining unknowns.
+- [USSE vector operand fields](docs/USSE-VECTOR-OPERAND-FIELDS.md): a shared
+  raw type-selector subset and two extension-word placements, with no bank
+  names assigned.
+- [P5200 USE payloads](docs/UKERNEL-PAYLOADS.md) and
+  [PDS initialization payloads](docs/PDS-INIT-PAYLOADS.md): fourteen embedded
+  firmware program ranges confirmed from the hash-pinned initialization
+  library; their bytes are not included and their instruction semantics remain
+  unknown.
+- [PDS helper notes](docs/PDS-AUX-EMITTER.md),
+  [pixel path](docs/PDS-PIXEL-EMITTER.md),
+  [secondary attributes](docs/PDS-SECONDARY-ATTRIBUTES.md), and
+  [stage-state words](docs/PDS-STAGE-STATE.md): evidence behind the small PDS
+  helpers, including a raw vertex upload-reference transform. The raw words
+  are not named architectural opcodes.
+- [Draw path](docs/DRAW-PATH.md): the observed route from a GLES draw call
+  toward command submission, including the unresolved link.
+- [CCB structure](docs/CCB-STRUCTURE.md): public SGX544 field names for the
+  first two CCB words, cross-checked against the P5200 kernel writer.
+- [Register notes](docs/SGX544-REGISTER-MAP.md): observed P5200 writes are kept
+  separate from public register candidates for other SGX544 integrations.
+- [Evidence manifest](docs/EVIDENCE-MANIFEST.json): source hashes, addresses,
+  code links, and limits for recorded claims.
 
-- [Findings and evidence levels](docs/FINDINGS.md)
-- [Compiler callbacks and offsets](docs/COMPILER_INTERFACE.md)
-- [Function map](docs/FUNCTION_MAP.md)
-- [Shader pipeline and unknowns](docs/SHADER_PIPELINE.md)
-- [Hardware testing plan](docs/HARDWARE_TESTING.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Provenance and clean-room rules](docs/PROVENANCE.md)
-- [Research log](docs/RESEARCH_LOG.md)
+## Earlier work
 
-## Clean-room policy
+The [r213 notes](docs/RELEASE-NOTES-R213.md) describe the first VDM fragment.
+See the [compiler findings](docs/FINDINGS.md), [target test plan](docs/HARDWARE_TESTING.md)
+and [SGX544 provenance](docs/PROVENANCE.md) for the earlier research and its limits.
 
-No proprietary PowerVR libraries, disassembled implementation bodies, or copied driver code are distributed here. This repository is for independently written code, tests, and documentation of observed behavior. Symbol names and offsets in the research notes are analysis references, not claims of public API stability.
+## Evidence and licensing
 
-## License
+The source code in this repository is MIT-licensed. Vendor binaries and Ghidra
+project databases are intentionally not included. The evidence manifest records
+which external artifacts informed individual findings, and each technical note
+labels confirmed static observations, interpretations, and open questions.
+Static analysis and host tests are not physical-device validation.
 
-MIT. See [LICENSE](LICENSE).
-
-## One more thing
-
-I already spent almost a month figuring out what a single instruction meant on the SGX535.
-something is coming
-
-Probably not. 💀
+See [LICENSE](LICENSE) for the license text.

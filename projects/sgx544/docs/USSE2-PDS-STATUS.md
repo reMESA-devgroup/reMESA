@@ -113,3 +113,281 @@ are 0x20000 and 0x10000. Confirm via i686-linux-gnu-objdump -d on .text and
 Tests use synthetic pairs with independent expected dwords, checking neighboring
 fields, invalid inputs and round trips. The API cannot identify an opcode,
 classify bank names, certify selector legality or issue a complete instruction.
+
+## Round 216 — PDS auxiliary emitter subset
+
+The local implementation in [PDS-AUX-EMITTER.md](PDS-AUX-EMITTER.md) and
+`src/pds_aux.c` reproduces the observed sparse data placement, 16-byte code
+offset alignment, four raw word patterns, and the `0xaf000000` terminator from
+GLES ELF VA `0x5ea10`. It deliberately does not give the patterns instruction
+names. Eight host CTest cases passed at that round, including the PDS emitter
+test. No
+hardware validation is available; full PDS disassembly and shader dispatch
+remain open.
+
+## Round 217 — pixel-path auxiliary emitter
+
+The evidence and field table are in [PDS-PIXEL-EMITTER.md](PDS-PIXEL-EMITTER.md).
+Read-only Ghidra decompilation of `FUN_0006f080` (Ghidra `0x6f080`, ELF VA
+`0x5f080`) and helpers `FUN_0006e820`, `FUN_0006e640` and `FUN_0006e610`
+established the balanced two-counter slot allocation, data span, sentinel
+merge, and the raw word expressions selected through helper modes 2, 4 and 5.
+The pixel path calls this helper from `FUN_000686a0`; the related
+`LoadSecondaryAttributes` path in `FUN_00068fe0` remains only partially mapped.
+
+`src/pds_pixel_aux.c` reproduces this emitter subset with a host descriptor
+adapter that uses raw offsets where field meanings are unknown. Its output
+preserves unwritten bytes and does not mutate its input. The names “mode 2/4/5”
+refer only to observed helper arguments. They are not architectural PDS opcode
+names. Nine host CTest cases passed in Release and UBSan builds. No PDS ISA
+decoder, GPU submission or physical rendering is established by this result.
+
+## Round 218 — pixel vector preparation and stage routing
+
+`FUN_000686a0` (Ghidra `0x686a0`) directly calls `FUN_0006f080` from the
+pixel/fragment setup. Its `0x24`-byte compiled-object records select a four-
+dword row in `context+0x1250`; each output component is
+`mask & selected_word | base`. The count and source pointer are observed at
+compiled-object `+0x98/+0x9c`, and the result table is cached at context
+`+0x1470` with capacity `+0x1474`. `sgx544_pds_pixel_aux_build_vector_table()`
+now reproduces this caller-side transform from raw-indexed records.
+
+Direct callers of `FUN_00068fe0` are both in `FUN_0006bea0`: Ghidra
+`0x6c576` sets `EDX=2`; `0x6c8fe` sets `EDX=1`. The function's `EDX==1`
+branch selects `context+0x4bc` and vertex state; `EDX==2` uses
+`context+0x4b8`. `FUN_000686a0`, called at `0x6c5a9`, also reads
+`context+0x4b8`. This resolves those two call-path stage labels. The detailed
+raw field provenance and limits are in [PDS-PIXEL-EMITTER.md](PDS-PIXEL-EMITTER.md).
+
+Nine host CTest cases still pass in Release and UBSan after adding the vector
+builder. This validates the host transform against the static expression, not
+the full PDS program or GPU execution.
+
+## Round 219 — secondary-attribute value transforms
+
+Read-only Ghidra decompilation and call-site assembly show that `FUN_00068fe0`
+walks `0x14`-byte records grouped by stage-object boundaries `[0x6b..0x72]`.
+The range `[0x6b,0x6c)` calls `FUN_0003eff0` and inserts 16 converted bits;
+`[0x6c,0x6d)` calls `FUN_0003f0e0` and inserts 10 bits. Both use record fields
+`+4` (source shift), `+8` (destination slot), and `+0xa` (destination shift).
+`[0x73]` supplies a separate high-water count. Other ranges copy values or
+follow a pointer path whose semantics remain unresolved.
+
+`src/pds_secondary.c` now reproduces the two raw value transforms and the
+preserving field insertion primitive. Their inputs are raw float words; no
+public data type or PDS instruction meaning is asserted. Ten host CTest cases
+passed in Release and UBSan. The full record-table gather and its endpoint in
+the submitted TA command remain open; evidence and unknowns are in
+[PDS-SECONDARY-ATTRIBUTES.md](PDS-SECONDARY-ATTRIBUTES.md).
+
+## Round 220 — stage-state record producer
+
+Read-only analysis of `FUN_0006b220(context, 0)` found a two-dword record
+reserved and committed through the ring rooted at `context+0x1b20`. Its words
+are derived from `context+0x14f4`, `context+0x14f8`, and program state
+`+0x19c`; exact shifts and literals are in
+[PDS-STAGE-STATE.md](PDS-STAGE-STATE.md). The pair is not identified as a PDS
+opcode, and its TA/CCB consumer remains unknown.
+
+## Round 221 — `libusc` assertion residue and vector fields
+
+The hash-pinned P5200 `libusc.so.1.12.2701748` is stripped of `.symtab` and
+`.debug_*`, but `.gnu_debuglink` still names `libusc.dbg` (CRC `0x7fa9c3d3`).
+Ghidra could not find that companion. A metadata sweep found the same
+`.gnu_debuglink` pattern in all eight extracted P5200 vendor libraries; no
+matching `.dbg` files were in the inspected artifact directories. All seven
+direct `__assert2` relocations in `libusc` carry a recoverable function-name
+string; these are assertion diagnostics, not ELF symbols. The names, source
+path, expressions, xrefs, and method are recorded in
+[LIBUSC-RETAINED-NAMES.md](LIBUSC-RETAINED-NAMES.md).
+
+`EncodeUnusedSource` at ELF VA `0x161220` ORs `(0x80000000, 0x00020000)` for
+argument 1 or `(0x20000000, 0x00010000)` for argument 2 into two output words.
+`sgx544_vec_encode_unused_source()` reproduces that helper. The identified
+`EncodeDualIssueVectorSwizzle` helper has three observed selector placements:
+second-word shifts 6, 2, and 16 for raw modes 0, 1, and 3. The partial
+`sgx544_vec_swizzle_insert_raw()` API inserts a pre-mapped selector and
+preserves neighboring bits; it does not implement the helper's table lookup.
+Raw mode 2 is left unknown by the API because its body takes a separate
+call/return path and is not part of these insertion forms.
+Mode 0 rejects the observed extended-swizzle flag; mode 1 adds second-word
+bit 20 for the extended form; mode 3 sets first-word bit 15 unless the source-2
+slot is already occupied, which triggers the original assertion.
+
+These additions describe selected compiler field writes. The internal table,
+bank identities, full selector mapping, instruction boundaries, complete
+USSE2 assembly/disassembly, and physical execution remain unknown.
+
+## Round 222 — VEC4 MAD operand-type selectors
+
+Read-only Ghidra instruction and decompiler views of
+`EncodeVEC4MadInstruction` (ELF VA `0x173a60`) agree on three input dwords at
+record offsets `+0x3c`, `+0x64`, and `+0x8c`. Each has an eight-entry raw-code
+map to a three-bit selector. The selectors occupy word 0 bits 19:18 and word
+1 bit 21 for the first input; word 0 bits 21:20 and word 1 bit 12 for the
+second; and word 1 bits 15:13 for the third. Full maps and Ghidra instruction
+ranges are in [LIBUSC-RETAINED-NAMES.md](LIBUSC-RETAINED-NAMES.md).
+
+Added `sgx544_mad_type_fields_insert()` and
+`sgx544_mad_type_fields_extract()` to `src/vector.c`. The API calls the inputs
+raw type codes and does not call them register banks. It round-trips all eight
+selectors for all three tables, preserves the other 55 instruction bits, and
+rejects unrecognized raw values without modifying the instruction pair. The
+11-test Release and UBSan suites pass after this addition. These are host
+checks of transcribed compiler field logic, not hardware validation.
+
+In the proprietary encoder, each table block is conditional on
+`FUN_0016f2a0` returning nonzero. That helper's full argument contract and
+reason for gating these fields are still unknown; the host field codecs do not
+model the gate.
+
+## Round 223 — VEC4 MAD header fields
+
+The same encoder writes selected bits from its raw instruction flags into the
+high word: flag bits 0, 2, and 3 map to bits 23, 20, and 11. The flag field
+`(flags & 0x1e000) >> 13` accepts `0, 1, 3, 7` and maps them to codes `0..3`
+in bits 25:24. Raw opcode selector `0x120` sets bit 26; selector `0x116` is
+guarded by the retained `USEASM_OP_VMAD` assertion and leaves bit 26 clear.
+
+Added `sgx544_vec4_mad_header_insert()` as a partial header-field codec. It
+rejects unobserved opcode selectors or flag-mode values without changing the
+instruction pair and preserves the separately encoded mask field. The 11-test
+Release and UBSan suites pass. This still does not assemble a complete VMAD:
+register fields, conditional type maps, swizzles, remaining modifiers, and
+architectural meaning of selector `0x120` need further evidence.
+
+## Round 224 — VEC4 MAD trailing raw fields
+
+Continued the same read-only analysis through the end of
+`EncodeVEC4MadInstruction`. Raw dwords at record offsets `+0x80` and `+0x58`
+and flags at `+0x30` feed word 1 as follows:
+
+```text
+bits 4:3 = raw[+0x80] bits 1:0
+bits 6:5 = (raw[+0x58] XOR flags[+0x30] bit 0) bits 1:0
+bit 18   = flags[+0x30] bit 1
+```
+
+`sgx544_mad_raw_modifier_fields_insert()` in `src/vector.c` implements just
+these observed field writes and preserves unrelated bits. Tests cover every
+combination of the two flag bits and the two two-bit raw inputs, plus invalid
+arguments and no mutation on error. Release and UBSan CTest both pass 11/11.
+The source instructions and their ELF/Ghidra address conversion are recorded
+in [LIBUSC-RETAINED-NAMES.md](LIBUSC-RETAINED-NAMES.md).
+
+The fields remain deliberately unnamed: the evidence does not establish
+whether they encode swizzles, modifiers, or another USSE2 concept. This is a
+host check of a compiler field transform, not a complete VMAD encoder, an
+independent binary vector, or physical validation. Instruction semantics,
+selector legality and hardware behavior remain open.
+
+## Round 225 — selected vector-move fields
+
+Read-only analysis of `EncodeVecMovInstruction` (ELF VA `0x171be0`) and
+`FUN_00170ae0` established a complete eight-value mapping for the flags field
+`(flags & 0x1e000) >> 13` in helper variant zero:
+`0,1,2,5,6,3,4,7`. The caller inserts this result into word 1 bits 26:24.
+The helper's alternate nonzero variant accepts only values 0–3 and maps them
+identically. The move encoder also maps raw selector `0x113` to no bits in
+word 1 bits 15:14, `0x114` to bit 14 and `0x115` to bit 15; other values abort
+in the vendor routine.
+
+Added `sgx544_vec_mov_mode_selector_insert()` and
+`sgx544_vec_mov_opcode_field_insert()`. The evidence dossier records the
+function/call addresses, source artifact hash, field operations and limits.
+Tests exercise all 16 extracted flag values for both variants, each raw
+selector, preservation and error cases. Release and UBSan pass 11/11; a
+separate `i686-linux-gnu-objdump` read confirms the helper's mask and dispatch
+table. These remain selected compiler field transforms: mode names,
+architectural opcode meanings, complete operand semantics and physical
+execution are not established.
+
+## Round 226 — vector-move raw type field
+
+The same `EncodeVecMovInstruction` routine reads a raw dword from one of two
+operand-record positions, selected by whether its raw opcode selector is
+`0x114/0x115`. The compiler maps 16 observed raw values to constants occupying
+word 1 bits 6:3. In the restricted branch, only raw value `0x688` is accepted.
+The per-record checks and all values are documented in
+[LIBUSC-RETAINED-NAMES.md](LIBUSC-RETAINED-NAMES.md).
+
+Added `sgx544_vec_mov_raw_type_field_insert()` and
+`sgx544_vec_mov_raw_type_field_extract()`. They encode and recover the
+observed raw table under an explicit gate argument; neither validates the
+surrounding operand record. Every mapped value, the restricted path, rejected
+values, truncation, and bit preservation are covered by the host suite. A
+separate i386 `objdump` pass confirms the compare-and-write constants across
+the table branches. Release and UBSan CTest pass 11/11. The raw values and
+output field still have no confirmed architectural type or bank names.
+
+## Round 227 — fragment-path raw code-generation block
+
+Read-only Ghidra analysis of `FUN_00066570` found six calls to
+`FUN_00064d80` while setting up the fragment path. The helper writes a
+20-dword prefix from an input word and an index, then delegates a variable
+tail to `FUN_00072310`. i386 `objdump` independently confirms the stores,
+constants, branch selectors and three table addresses. The decompiler's
+apparent call to a revision getter was checked against machine code: it is a
+PIC thunk that sets EBX, while the compared EAX value is an existing
+parameter.
+
+Added `sgx544_usse_fragment_codegen_emit()` with tests for raw prefix words,
+all three observed table selectors, both tail variants, bounds, and optional
+terminators. Release and UBSan CTest now pass 12/12. The documented words
+remain undecoded, and this is neither a general USSE encoder nor physical GPU
+validation. See [USSE-FRAGMENT-CODEGEN.md](USSE-FRAGMENT-CODEGEN.md).
+
+## Round 228 — vertex secondary-upload reference
+
+Read-only Ghidra analysis linked `FUN_00065770` to `FUN_000640e0`: the latter
+allocates a raw upload block from the vertex-side allocation handle and stores
+its descriptor at `stage+0x190`. In the vertex branch of `FUN_00068fe0`, the
+driver reads that allocation's GPU address, makes it relative to
+`*(context+0x15c)+0xe4`, and combines its 8-byte-aligned offset with a rounded
+count from the finalized object. The independent i386 disassembly agrees with
+the Ghidra call arguments, allocation selector, header words, range check and
+packing operations.
+
+Added `sgx544_pds_secondary_upload_ref_encode()` and host vectors for ordinary
+offsets, region boundaries and rejected layouts. The emitted value is kept as
+a raw helper field; the header, instruction meaning and eventual hardware
+consumer remain unknown. This static path trace and its limits are documented
+in [PDS-SECONDARY-ATTRIBUTES.md](PDS-SECONDARY-ATTRIBUTES.md). No device memory,
+GPU submission, or physical rendering was tested in this round.
+
+## Round 229 — vertex reference enters the auxiliary emitter
+
+The `FUN_00068fe0` vertex path stores the packed upload reference in dword 13
+of the 16-dword descriptor passed to `FUN_0006ea10`; dword 9 enables the extra
+value path, and dwords 14/15 are set to `2/0`. The host emitter model confirms
+dword 13 becomes a data write whose destination depends on the earlier pair
+count. Added `sgx544_pds_secondary_upload_ref_apply()` and a composed host test
+with one synthetic pair layout.
+
+The generated buffer's mapped base and inner offset feed the two-word
+stage-state record in `context+0x1b20`. Static analysis connects that ring's
+base/cursor metadata to the `SGXKickTA` payload and CCB sync-record area. The
+CCB copies sync metadata, not the ring contents, so firmware consumption
+remains unknown. Release and UBSan CTest pass 12/12; there is no hardware
+validation.
+
+## Round 234 — shared vector operand raw fields
+
+Fresh headless Ghidra analysis of the hash-pinned P5200 `libusc` and an
+independent i386 `objdump` pass agree on two helpers shared by the generic
+operand path. `FUN_00171d40` reads a raw type word at operand-record `+4` and
+raw tag at `+0x0c`; with tag zero, type values `0,1,2` map to selector codes
+`0,1,2`. Types `4,5` map to `2,1` only when the raw context gate is nonzero.
+Other types/tags take gated or diagnostic paths and remain unsupported in the
+host helper.
+
+`FUN_00171ba0` inserts a pre-mapped two-bit value at bit positions 31:30 when
+its raw output-slot selector is `2`, and at 29:28 when it is `3`. Under an
+additional type-dependent gate, it ORs a raw auxiliary value into a second
+word. The open API makes that gate an explicit input. Its fields remain
+unnamed; no register-bank identity is assigned. See
+[USSE-VECTOR-OPERAND-FIELDS.md](USSE-VECTOR-OPERAND-FIELDS.md).
+
+Host tests pass in Release and UBSan. They validate these field transformations
+against static compiler code only; they do not establish whole-instruction
+boundaries, register-bank semantics, shader dispatch, or hardware acceptance.
