@@ -24,6 +24,24 @@ What landed:
 
 The earlier compiler work is still relevant: `glCompileShader`, the dynamic `libglslcompiler.so` loader, the `GLSLCompileToUniflex` entry point, and the UniPatch lifecycle give us places to follow the shader path. See the [findings](docs/FINDINGS.md). Finding the entry point is not the same as finding or implementing the machine-code encoder.
 
+## Level 2: a bit more of the P5200 draw path
+
+The new notes follow `glDrawArrays` to a candidate for the six-dword writer,
+then pick up the PDS data prep: pixel vectors, secondary attributes, and a
+two-word stage-state record. I can explain where those two words come from.
+I still can't point to the TA/CCB field that carries them to the GPU.
+
+- [Draw path](docs/DRAW-PATH.md) and [architecture notes](docs/SGX544-ARCHITECTURE.md)
+- [Auxiliary PDS emitter](docs/PDS-AUX-EMITTER.md), [pixel path](docs/PDS-PIXEL-EMITTER.md),
+  [secondary attributes](docs/PDS-SECONDARY-ATTRIBUTES.md), and [stage state](docs/PDS-STAGE-STATE.md)
+- [Register map](docs/SGX544-REGISTER-MAP.md), [render context bridge](docs/SGX544-ROUND205-RENDER-CONTEXT-BRIDGE.md),
+  and [evidence manifest](docs/EVIDENCE-MANIFEST.json)
+- [Coverage](docs/COVERAGE.md) · [Leia em português](docs/README.pt-BR.md)
+
+This update brings in the notes. The newer host helpers mentioned in them
+are from the separate research archive. No GPU run for this round, and
+still no independent triangle. 💀
+
 ## Try it on the host
 
 From `projects/sgx544`, with a C11 compiler, CMake 3.16+ and Python 3.8+:

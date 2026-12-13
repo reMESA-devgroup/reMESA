@@ -1,0 +1,197 @@
+{
+  "schema": "sgx544-evidence-manifest-v1",
+  "scope": "static report observations used by offline host parsers; source binaries are not copied into this project",
+  "sources": [
+    {
+      "path": "external/P5200/libGLESv2_POWERVR_SGX544_115.so",
+      "sha256": "2d8c70a0e4432f2b9dddc85fe8ae38a0f2421621fa60064ca7e57aa73ef8f91c",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped artifact; identity recorded in SGX544 research reports",
+      "notes": "Static reports cite GLESv2 draw and kick producers. Binary is not included in the implementation workspace."
+    },
+    {
+      "path": "external/P5200/libGLESv2_POWERVR_SGX544_115.so.1.12.2701748",
+      "sha256": "2d8c70a0e4432f2b9dddc85fe8ae38a0f2421621fa60064ca7e57aa73ef8f91c",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped artifact; versioned staged copy used for read-only Ghidra analysis",
+      "notes": "Used for the PDS auxiliary and pixel-path emitter analysis. Ghidra address equals ELF VA plus 0x10000. Source binary is not included in the implementation workspace."
+    },
+    {
+      "path": "external/P5200/libsrv_um.so.1.12.2701748",
+      "sha256": "ccafe90d1be3b8d8b20bfdd1c2baeeace51cd4c1d4e8ae4e07e78af8590a7053",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped artifact; identity recorded in SGX544 research reports",
+      "notes": "Static reports cite SGXKickTA array composition and kernel bridge payload construction."
+    },
+    {
+      "path": "external/P5200/pvrsgx.ko",
+      "sha256": "aa0320a5ba477d5e4d394f74f1f16e71fc1a91921f170f768ff267422923072d",
+      "format": "ELF32 i386 relocatable module",
+      "authority": "shipped artifact; identity recorded in SGX544 research reports",
+      "notes": "Static reports cite SGXDoKickKM, SGXScheduleCCBCommand and SGXInitialise; section-relative coordinates must not be confused with ELF virtual addresses."
+    },
+    {
+      "path": "https://linux-sunxi.org/SGX544MP/Registers and PVRSGX_hwdoc Release 1.0",
+      "sha256": null,
+      "format": "public SGX544MP/A83T register reference",
+      "authority": "historical public reference",
+      "notes": "Register names, public offsets and selected bitfields are candidates for that integration only. The public EVENT_KICK0 offset 0x0ac8 differs from P5200's observed 0x8ac8."
+    }
+  ],
+  "claims": [
+    {
+      "id": "ccb-record-shape",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "pvrsgx.ko SGXScheduleCCBCommand: slot = CCB base + write_index * 0x20; eight dwords copied; producer index wraps with mask 0xff",
+      "coordinates": [
+        "ELF .text+0x2bb60",
+        "ELF .text+0x2bb91..0x2bbbc",
+        "ELF .text+0x2bbf3..0x2bbf9"
+      ],
+      "implementation": "src/stream.c: sgx544_parse_ccb_records",
+      "limitations": [
+        "CCB words remain raw",
+        "No runtime command capture is included"
+      ]
+    },
+    {
+      "id": "kick-list-records",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "SGXKickTA copies three dwords at a 0x0c-byte stride; kernel checks list bounds 32 and 4",
+      "coordinates": [
+        "libsrv_um ELF 0x14ad0..0x14af6",
+        "libsrv_um ELF 0x14b28..0x14b4e",
+        "pvrsgx.ko ELF .text+0x23360",
+        "pvrsgx.ko ELF .text+0x233df"
+      ],
+      "implementation": "src/stream.c: sgx544_parse_kick_lists",
+      "limitations": [
+        "Third-word meaning depends on kernel handle resolution; values are kept raw",
+        "No GPU firmware consumption is inferred"
+      ]
+    },
+    {
+      "id": "kernel-stage-layout",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "SGXDoKickKM validates a 0x468-byte staging extent and copies 8-byte pairs into List-A and List-B areas",
+      "coordinates": [
+        "pvrsgx.ko ELF .text+0x2d216..0x2d22d",
+        "pvrsgx.ko ELF .text+0x2d2eb..0x2d34e"
+      ],
+      "implementation": "src/stream.c: sgx544_parse_staging_block",
+      "limitations": [
+        "Pair fields are not assigned hardware meanings",
+        "Static analysis only"
+      ]
+    },
+    {
+      "id": "register-8ac8",
+      "status": "inferred-high-confidence",
+      "evidence": "SGXScheduleCCBCommand writes value 1 to register offset 0x8ac8 at the tail after CCB producer commit",
+      "coordinates": [
+        "pvrsgx.ko ELF .text+0x2bc27"
+      ],
+      "implementation": "src/registers.c",
+      "limitations": [
+        "Doorbell role is an inference",
+        "No physical register capture",
+        "No absolute bus address"
+      ]
+    },
+    {
+      "id": "public-core-relative-registers",
+      "status": "historical-public-reference-only",
+      "evidence": "SGX544MP/A83T register table lists EVENT_KICK0 at 0x0ac8, EVENT_KICK2 at 0x0ac0, CORE_REVISION at 0x0024 and SOFT_RESET at 0x0080",
+      "coordinates": [
+        "core-relative offsets in public reference"
+      ],
+      "implementation": "src/registers.c: sgx544_public_register_candidates and sgx544_public_bitfield_candidates",
+      "limitations": [
+        "No confirmed P5200 mapping",
+        "offset delta from P5200 is unresolved",
+        "not physical readback"
+      ]
+    },
+    {
+      "id": "p5200-pixel-path-emitter-subset",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "Ghidra decompilation and instruction listings show FUN_000686a0 calling FUN_0006f080; the caller builds a vector table from 0x24-byte records using mask & selected context word | base. FUN_0006f080 uses FUN_0006e820 for interleaved slots, FUN_0006e610 for span, FUN_0006e640 for raw word expressions, and stores 0xaf000000 before returning. FUN_0006bea0 calls FUN_00068fe0 with EDX=2 and EDX=1 at distinct static sites.",
+      "coordinates": [
+        "Ghidra 0x686a0",
+        "Ghidra 0x68c5b..0x68cc0",
+        "Ghidra 0x6c576",
+        "Ghidra 0x6c8fe",
+        "Ghidra 0x6f080",
+        "Ghidra 0x6e820",
+        "Ghidra 0x6e640",
+        "Ghidra 0x6e610",
+        "Ghidra 0x6f423",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/pds_pixel_aux.c: sgx544_pds_pixel_aux_build_vector_table, sgx544_pds_pixel_aux_emit and sgx544_pds_pixel_aux_encode_word",
+      "limitations": [
+        "Raw helper output only; no PDS ISA semantics assigned",
+        "Synthetic host tests only",
+        "Stage meaning is established only for these callers",
+        "No device submission or physical validation"
+      ]
+    },
+    {
+      "id": "p5200-pds-aux-emitter-subset",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "FUN_0006ea10 reads a 16-dword helper descriptor, allocates sparse data slots, computes an aligned code offset, emits four literal-based raw word patterns and 0xaf000000.",
+      "coordinates": [
+        "Ghidra 0x6ea10",
+        "Ghidra 0x6e7c0",
+        "Ghidra 0x6e610",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/pds_aux.c: sgx544_pds_aux_emit and sgx544_pds_aux_encode_pattern",
+      "limitations": [
+        "Raw helper output only; no PDS ISA semantics assigned",
+        "Synthetic host tests only",
+        "No device submission or physical validation"
+      ]
+    },
+    {
+      "id": "p5200-secondary-attribute-value-transforms",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "FUN_00068fe0 calls FUN_0003eff0 for one 0x14-byte table range and FUN_0003f0e0 for the next, then merges shifted low 16/10-bit helper outputs into destination words. Constants at DAT_0009eef0 and DAT_000a1e00 were read from the hash-pinned GLES ELF.",
+      "coordinates": [
+        "Ghidra 0x68fe0",
+        "Ghidra call site 0x692b3",
+        "Ghidra call site 0x6934c",
+        "Ghidra 0x3eff0 UCOMISS 0x3efff..0x3f00b",
+        "Ghidra 0x3f0e0",
+        "Ghidra data 0x9eef0",
+        "Ghidra data 0xa1e00",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/pds_secondary.c: sgx544_pds_secondary_convert_word16, sgx544_pds_secondary_convert_word10 and sgx544_pds_secondary_insert_field",
+      "limitations": [
+        "The 0x14-byte table is not yet fully gathered by the host API",
+        "Numeric source types are not assigned",
+        "Synthetic host tests only",
+        "No GPU execution or physical validation"
+      ]
+    },
+    {
+      "id": "p5200-stage-state-record",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "FUN_0006b220 selector-zero branch reserves two dwords from the ring rooted at context+0x1b20, encodes the observed values from context+0x14f4, context+0x14f8 and program-state+0x19c, then commits the pair.",
+      "coordinates": [
+        "Ghidra 0x6b220",
+        "caller FUN_0006bea0",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/pds_stage_state.c: sgx544_pds_stage_state_encode",
+      "limitations": [
+        "The pair is not identified as a PDS opcode",
+        "The ring's hardware consumer is unknown",
+        "Synthetic host tests only",
+        "No GPU execution or physical validation"
+      ]
+    }
+  ],
+  "implementation_note": "Implementation paths refer to the research archive. The newer PDS host helpers are not included in this documentation update."
+}

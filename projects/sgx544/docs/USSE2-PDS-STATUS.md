@@ -1,4 +1,8 @@
-# Round 207 — PHAS in the SGX544_115 3D path
+# USSE2 and PDS notes from the P5200
+
+The later PDS sections describe helpers from the separate research archive.
+
+## Round 207 — PHAS in the SGX544_115 3D path
 
 The host codec covers one family of eight-byte little-endian instructions.
 Source is the P5200 GLESv2 ELF with SHA-256
@@ -113,3 +117,69 @@ are 0x20000 and 0x10000. Confirm via i686-linux-gnu-objdump -d on .text and
 Tests use synthetic pairs with independent expected dwords, checking neighboring
 fields, invalid inputs and round trips. The API cannot identify an opcode,
 classify bank names, certify selector legality or issue a complete instruction.
+
+## Round 216 — PDS auxiliary emitter subset
+
+The local implementation in [PDS-AUX-EMITTER.md](PDS-AUX-EMITTER.md) and
+`src/pds_aux.c` reproduces the observed sparse data placement, 16-byte code
+offset alignment, four raw word patterns, and the `0xaf000000` terminator from
+GLES ELF VA `0x5ea10`. It deliberately does not give the patterns instruction
+names. Eight host CTest cases passed at that round, including the PDS emitter
+test. No
+hardware validation is available; full PDS disassembly and shader dispatch
+remain open.
+
+## Round 217 — pixel-path auxiliary emitter
+
+The evidence and field table are in [PDS-PIXEL-EMITTER.md](PDS-PIXEL-EMITTER.md).
+Read-only Ghidra decompilation of `FUN_0006f080` (Ghidra `0x6f080`, ELF VA
+`0x5f080`) and helpers `FUN_0006e820`, `FUN_0006e640` and `FUN_0006e610`
+established the balanced two-counter slot allocation, data span, sentinel
+merge, and the raw word expressions selected through helper modes 2, 4 and 5.
+The pixel path calls this helper from `FUN_000686a0`; the related
+`LoadSecondaryAttributes` path in `FUN_00068fe0` remains only partially mapped.
+
+`src/pds_pixel_aux.c` reproduces this emitter subset with a host descriptor
+adapter that uses raw offsets where field meanings are unknown. Its output
+preserves unwritten bytes and does not mutate its input. The names “mode 2/4/5”
+refer only to observed helper arguments. They are not architectural PDS opcode
+names. Nine host CTest cases passed in Release and UBSan builds. No PDS ISA
+decoder, GPU submission or physical rendering is established by this result.
+
+## Round 218 — pixel vector preparation and stage routing
+
+`FUN_000686a0` (Ghidra `0x686a0`) directly calls `FUN_0006f080` from the
+pixel/fragment setup. Its `0x24`-byte compiled-object records select a four-
+dword row in `context+0x1250`; each output component is
+`mask & selected_word | base`. The count and source pointer are observed at
+compiled-object `+0x98/+0x9c`, and the result table is cached at context
+`+0x1470` with capacity `+0x1474`. `sgx544_pds_pixel_aux_build_vector_table()`
+now reproduces this caller-side transform from raw-indexed records.
+
+Direct callers of `FUN_00068fe0` are both in `FUN_0006bea0`: Ghidra
+`0x6c576` sets `EDX=2`; `0x6c8fe` sets `EDX=1`. The function's `EDX==1`
+branch selects `context+0x4bc` and vertex state; `EDX==2` uses
+`context+0x4b8`. `FUN_000686a0`, called at `0x6c5a9`, also reads
+`context+0x4b8`. This resolves those two call-path stage labels. The detailed
+raw field provenance and limits are in [PDS-PIXEL-EMITTER.md](PDS-PIXEL-EMITTER.md).
+
+Nine host CTest cases still pass in Release and UBSan after adding the vector
+builder. This validates the host transform against the static expression, not
+the full PDS program or GPU execution.
+
+## Round 219 — secondary-attribute value transforms
+
+Read-only Ghidra decompilation and call-site assembly show that `FUN_00068fe0`
+walks `0x14`-byte records grouped by stage-object boundaries `[0x6b..0x72]`.
+The range `[0x6b,0x6c)` calls `FUN_0003eff0` and inserts 16 converted bits;
+`[0x6c,0x6d)` calls `FUN_0003f0e0` and inserts 10 bits. Both use record fields
+`+4` (source shift), `+8` (destination slot), and `+0xa` (destination shift).
+`[0x73]` supplies a separate high-water count. Other ranges copy values or
+follow a pointer path whose semantics remain unresolved.
+
+`src/pds_secondary.c` now reproduces the two raw value transforms and the
+preserving field insertion primitive. Their inputs are raw float words; no
+public data type or PDS instruction meaning is asserted. Ten host CTest cases
+passed in Release and UBSan. The full record-table gather and its endpoint in
+the submitted TA command remain open; evidence and unknowns are in
+[PDS-SECONDARY-ATTRIBUTES.md](PDS-SECONDARY-ATTRIBUTES.md).
