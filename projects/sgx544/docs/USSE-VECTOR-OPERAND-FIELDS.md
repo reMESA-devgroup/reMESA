@@ -1,16 +1,15 @@
 # Shared vector operand fields in P5200 `libusc`
 
-Two helpers in the P5200 compiler tell us how some operand types get packed
-into USSE2 words. The useful catch is that raw types 4 and 5 only take the
-observed path when a context flag is set. We know where the bits go, but
-we don't know which register banks they select.
+This note records two reusable operand-helper fragments from the P5200
+SGX544_115 compiler library. It preserves the compiler's raw values and
+positions; it does not name USSE2 register banks or claim a complete operand
+format.
 
 ## Provenance
 
 - Input: `libusc.so.1.12.2701748`, SHA-256
   `7b589130c73fe29fb7b5aa1869103be774130f31d268231976e165d3dc0de82b`.
-- Ghidra 12.1.4 fresh headless project:
-  `SGX544-USSE2`; image base `0x10000`.
+- Ghidra 12.1.4 fresh headless project; image base `0x10000`.
 - Ghidra addresses equal ELF VAs plus `0x10000`; for example
   `FUN_00171ba0` is ELF VA `0x161ba0`, Ghidra `0x171ba0`.
 - Independent checks use `i686-linux-gnu-objdump -d -M intel` against the

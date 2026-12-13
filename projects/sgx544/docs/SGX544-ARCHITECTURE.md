@@ -52,15 +52,42 @@ The kernel scheduler uses 32-byte records with eight dwords, indexes a 256-entry
 
 The class-to-command value table at device-data offset `+0x60` and the full meaning of CCB words 0–7 remain incomplete in the open description. `CCB+0x8ac8` is represented in the table as an inferred register label; no absolute physical address is claimed.
 
+An Onda V972 SGX544 rev. 115 kernel module supplies an independent ARM
+cross-check of this software path. Its `SGX_CCB_KICK` bridge layout and
+Services class enum match the Amazon rev. 112 DWARF, and its scheduler also
+uses 32-byte ring slots, loads a class-indexed service handler, advances the
+producer, and writes offset `0x8ac8`. The Onda userspace DDK is 1.10, while the
+P5200 binary is 1.12; those userspace behaviors remain separate until
+function-level comparison. See [the Onda evidence note](ONDA-V972-REV115-DWARF.pt-BR.md).
+
 ## Initialization and register observations
 
 The report records a static write of value `1` to register offset `0x8ac0` from `SGXInitialise` and a submission-tail write of value `1` to `0x8ac8`. The former is recorded with a neutral name. The report proposes `0x8ac8` as the kick/doorbell register but does not claim a physical-device measurement. This initial implementation records only those two observed write sites; it is not a complete register map.
 
-A public SGX544MP/A83T reference lists the related event-kick offsets at `0x0ac0/0x0ac4/0x0ac8`, which differs by `0x8000` from P5200's binary. The candidate core-relative register table and its bitfields are kept separate in [the register-map note](SGX544-REGISTER-MAP.md).
+A public SGX544MP/A83T reference lists the related event-kick offsets at `0x0ac0/0x0ac4/0x0ac8`, which differs by `0x8000` from P5200's binary. The candidate core-relative register table and its bitfields are kept separate in [the register-map note](SGX544-REGISTER-MAP.md). A pinned SGX544-specific header also supplies PDS clock-gate and invalidation register candidates. Its matching public Sunxi rev. 115 MP reset path programs clock gates from runtime initialization data; the literal PDS field value and P5200 behavior remain unknown.
+
+The P5200 kernel's `SGXRegisterDevice` function writes 13 heap records. They
+cover general memory, VPB tiling, TA data, shared/per-context Parameter
+Memory, SyncInfo, kernel memory, USE and PDS code/data, and 2D. The public
+Services ABI provides a strong field-layout cross-reference for the raw
+records, and the public SGX544 rev. 115 build configuration matches several
+of the ranges. Its selected build disables tiling, explaining the larger
+general range and absence of a VPB entry there. All P5200 records and remaining
+field questions are listed in [the P5200 heap map](P5200-HEAP-MAP.md). Static
+registration does not establish live MMU mappings, physical backing, program
+fetch, or execution.
+
+The P5200 `libsrv_um` binary also contains PB grow/shrink helpers. The only
+direct `SGXKickTA` call to the wrapper passes a zero argument that returns
+before the worker, while the completion helper is gated by a worker-set flag.
+See [the PB path note](PB-GROW-SHRINK.md); the ordinary draw path has no
+proven PB growth operation or decoded PB command format.
 
 ## Shader path and TBR pipeline
 
 The user-mode report establishes a compiler interface named `GLSLCompileToUniflex`, UniPatch consumption, allocations named as vertex/fragment USSE/PDS heaps, and draw/kick data movement. A six-dword draw-command fragment and one possible `glDrawArrays` dispatch path are now documented; its exact hardware command class is still unconfirmed. PDS host support covers a sparse stage emitter, the pixel path's vector table and data/word emitter, two secondary-attribute transforms, and one two-word stage-state record. USSE host helpers cover PHAS, selected vector fields, one raw fragment-path code-generation block, and one unused-source mask operation. Assertion strings in the stripped `libusc` also expose a partial dual-issue vector swizzle helper. These are observed helper outputs, not full PDS/USSE instruction sets or proven task dispatch. The full executable USSE2/PDS encoding, shader upload address and fetch, and runtime consumption of program state are not reconstructed. The complete VDM grammar, ISP/TSP/DPM behavior, parameter-buffer format, texture/surface encodings, and GPU MMU page-table contract in the implementation remain unknown.
+
+The Onda rev. 115 userspace path now also establishes that `PVRUniFlexCompileToUspBin` serializes an output buffer in two passes and that `glCompileShader` passes the resulting pointer to a tagged USP parser. A separate P5200 DDK 1.12 writer emits the canonical raw magic/version envelope. The host tool parses the envelope and type-1 arrays, and validates the framing extents of later records while leaving their payload semantics opaque. It does not claim that USP bytes are GPU instructions. See [USP format](USP-FORMAT.md).
 
 No public register, bitfield, opcode, texture format, or hardware capability is emitted from those unknowns. Future entries must cite source artifact hash, function and coordinate system (ELF VA, Ghidra address, file offset, or section-relative offset), concrete operation, confidence, and validation method.
 

@@ -11,13 +11,17 @@ add_library(sgx544 STATIC
     src/stream.c
     src/isa_bytes.c
     src/registers.c
+    src/heaps.c
+    src/draw_count.c
     src/capabilities.c
     src/pds_aux.c
     src/pds_pixel_aux.c
     src/pds_secondary.c
     src/pds_stage_state.c
     src/texture_state.c
-    src/usse_fragment_codegen.c)
+    src/usse_fragment_codegen.c
+    src/bridge_kick.c)
+target_sources(sgx544 PRIVATE src/usp.c)
 target_include_directories(sgx544 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(sgx544 PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
@@ -30,6 +34,26 @@ add_executable(test_sgx544 tests/host/test_sgx544.c)
 target_link_libraries(test_sgx544 PRIVATE sgx544)
 target_compile_options(test_sgx544 PRIVATE -Wall -Wextra -Wpedantic -Werror)
 add_test(NAME sgx544-host-contracts COMMAND test_sgx544)
+
+add_executable(test_bridge_kick tests/host/test_bridge_kick.c)
+target_compile_options(test_bridge_kick PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_bridge_kick PRIVATE sgx544)
+add_test(NAME services-bridge-kick COMMAND test_bridge_kick)
+
+add_executable(test_usp tests/host/test_usp.c)
+target_compile_options(test_usp PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_usp PRIVATE sgx544)
+add_test(NAME usp-container COMMAND test_usp)
+
+add_executable(test_heaps tests/host/test_heaps.c)
+target_compile_options(test_heaps PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_heaps PRIVATE sgx544)
+add_test(NAME p5200-heap-records COMMAND test_heaps)
+
+add_executable(test_draw_count tests/host/test_draw_count.c)
+target_compile_options(test_draw_count PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_draw_count PRIVATE sgx544)
+add_test(NAME p5200-draw-count-helper COMMAND test_draw_count)
 
 target_compile_options(test_sgx544 PRIVATE -UNDEBUG)
 add_executable(test_clip tests/host/test_clip.c)
@@ -89,9 +113,26 @@ target_link_libraries(test_texture_state PRIVATE sgx544)
 add_test(NAME texture-state-helpers COMMAND test_texture_state)
 
 if(Python3_Interpreter_FOUND)
+    add_test(NAME usp-container-cli COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/host/test_usp_cli.py"
+        $<TARGET_FILE:sgx544-inspect>)
     add_test(NAME pds-aux-cli COMMAND "${Python3_EXECUTABLE}" -B
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/host/test_pds_aux_cli.py"
         $<TARGET_FILE:sgx544-inspect>)
+endif()
+
+if(Python3_Interpreter_FOUND)
+    add_test(NAME pds-register-extractor COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/host/test_pds_register_extract.py")
+endif()
+
+if(Python3_Interpreter_FOUND)
+    add_test(NAME sgx544-dwarf-layout-extractor COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_sgx544_dwarf_layouts.py")
+    add_test(NAME sgx544-dwarf-layout-comparator COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_compare_sgx544_dwarf_layouts.py")
+    add_test(NAME uniflex-input-descriptor-extractor COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_uniflex_input_descriptors.py")
 endif()
 
 if(Python3_Interpreter_FOUND)

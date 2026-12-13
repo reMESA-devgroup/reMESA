@@ -391,3 +391,87 @@ unnamed; no register-bank identity is assigned. See
 Host tests pass in Release and UBSan. They validate these field transformations
 against static compiler code only; they do not establish whole-instruction
 boundaries, register-bank semantics, shader dispatch, or hardware acceptance.
+
+## Round 236 — public PDS register candidates
+
+A pinned public SGX544 header defines PDS-related clock-gate fields at
+`CLKGATECTL`, `CLKGATESTATUS` and `CLKGATECTLOVR`, plus single-bit fields at
+`PDS_INV0`, `PDS_INV1`, `PDS_INV3` and `PDS_INV_CSC`. Their offsets, masks,
+shifts, source hash and licensing statement are recorded in
+[PDS-REGISTER-CANDIDATES.md](PDS-REGISTER-CANDIDATES.md). The code exposes
+these in the separate `PUBLIC_REFERENCE` candidate table, never as P5200
+observations. Names such as `DSC` and `KICK` remain uninterpreted.
+
+The same public Sunxi source pins its build to SGX544 core revision 115 with
+`SGX_FEATURE_MP`. Its selected `SGXReset()` path performs a master/core reset,
+then calls `SGXInitClocks()`, which writes clock-gate words supplied at runtime
+through initialization state. The helper that includes the PDS soft-reset bit
+is guarded for non-MP builds and is not selected by this configuration. This
+clarifies the public DDK's reset path, but neither identifies a literal PDS
+clock value nor proves the P5200 sequence.
+
+Release and UBSan host suites pass 13/13 after adding exact table checks. This
+confirms only the metadata values. It does not establish P5200 compatibility,
+clock/reset/invalidation behavior, a PDS initialization sequence, or physical
+execution.
+
+## Round 237 — P5200 PDS/USE heap map
+
+The P5200 `pvrsgx.ko` registration routine exposes the four named USE/PDS
+heaps. Their static IDs, base fields, sizes, record dword positions, and raw
+`+0x24` values were first captured and cross-checked against the public
+BPI-M3 SGX544 revision-115 configuration. That public build also establishes
+its own address-space and USE code-window settings. See the next round for the
+complete table.
+
+## Round 238 — complete P5200 heap table and ABI cross-reference
+
+Expanded the map to all 13 records written by `SGXRegisterDevice`, including
+the VPB tiled and TA heaps, both shared/per-context 3D Parameter entries,
+CacheCoherent, kernel heaps, and the 2D entry. A pinned public `device.h`
+structure has the same 11-dword size/order and supplies field names. Public
+Services attribute definitions decode the two raw attribute combinations.
+The raw VPB X-tile-stride word is 2; its units and effect in the P5200 address
+path remain unknown. The public rev. 115 probe now compares all corresponding
+heap ranges and records the intentional configuration difference: BPI-M3
+disables memory tiling and therefore omits VPB while giving General a larger
+extent.
+
+Added `sgx544-inspect p5200-heaps` for a human-readable dump and expanded the
+host test to check all 13 rows, source-name offsets, raw attributes/type values,
+page sizes, X-tile stride, arithmetic bounds, and non-overlap. These checks
+validate the extracted table only; P5200 live mappings, dynamic handle updates,
+VPB address-generation behavior, PDS/USE fetch, and physical rendering remain
+unverified. Release and UBSan results are recorded in `CHECKPOINT.md` after
+the current round's verification.
+
+## Round 239 — P5200 Parameter Buffer grow/shrink call path
+
+The hash-pinned `libsrv_um` contains error strings for `HandlePBGrowShrink`,
+`GrowPerContextPB`, `CreatePBBlock`, and `PBGrowShrinkComplete`, plus static
+worker code that scans 0x18-byte records and uses selector values 9, 10, and 3.
+Values 9 and 10 match the low 24 bits of the registered shared and per-context
+3D Parameter heap IDs.
+
+The only direct `SGXKickTA` call to `HandlePBGrowShrink` passes zero for the
+helper's third argument. The helper returns on zero before calling the
+`GrowPerContextPB` worker. A separate completion helper runs after successful
+submission but is conditional on a flag the worker sets. This corrects the
+earlier hypothesis that PB growth occurs before every kick. No dynamic PB
+growth, PB packet format, firmware consumption, or physical execution is
+proved. See [PB-GROW-SHRINK.md](PB-GROW-SHRINK.md) for exact instructions,
+branch conditions, hashes, confidence and unknowns.
+
+## Round 240 — P5200 GLES `GetNumIndices` transform
+
+Decoded the seven-entry mode jump table used by the P5200 `glDrawArrays`
+helper at ELF VA `0x1c990`. The raw numeric result flows through a computed
+draw-worker dispatch and reaches one argument of the six-dword emitter in
+candidate worker `0x1f6c0`. Added the host function
+`sgx544_p5200_draw_count_helper()`, an inspect command, and per-mode boundary
+tests. Further tracing showed the helper value is ORed with `0x81c00000` and
+the mode selector bits into word 0 for the candidate worker path; this exact
+candidate word is now available through a second inspect mode. The value is
+not identified as a VDM field or as the number of vertices executed by
+hardware. See
+[GL-DRAW-COUNT.md](GL-DRAW-COUNT.md) for equations and provenance.

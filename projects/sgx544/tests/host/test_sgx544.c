@@ -181,6 +181,22 @@ test_byte_assembler_errors(void)
 static void
 test_evidence_gates(void)
 {
+    static const uint32_t pds_register_offsets[] = {
+        0x0000u, 0x0008u, 0x000cu, 0x0ad0u, 0x0ad4u, 0x0adcu, 0x0ae0u
+    };
+    static const char *const pds_register_names[] = {
+        "CLKGATECTL", "CLKGATESTATUS", "CLKGATECTLOVR", "PDS_INV0",
+        "PDS_INV1", "PDS_INV3", "PDS_INV_CSC"
+    };
+    static const uint32_t pds_field_offsets[] = {
+        0x0000u, 0x0008u, 0x000cu, 0x0ad0u, 0x0ad4u, 0x0adcu, 0x0ae0u
+    };
+    static const uint8_t pds_field_lsbs[] = {14u, 7u, 14u, 0u, 0u, 0u, 0u};
+    static const uint8_t pds_field_widths[] = {2u, 1u, 2u, 1u, 1u, 1u, 1u};
+    static const char *const pds_field_names[] = {
+        "PDS_CLKG", "PDS_CLKS", "PDS_CLKO", "PDS_INV0_DSC",
+        "PDS_INV1_DSC", "PDS_INV3_DSC", "PDS_INV_CSC_KICK"
+    };
     const struct sgx544_revision_info *revision = sgx544_revision_p5200();
     const struct sgx544_register_description *registers;
     const struct sgx544_register_description *public_registers;
@@ -202,13 +218,41 @@ test_evidence_gates(void)
     assert(registers[1].offset == 0x8ac0u);
     assert(registers[1].evidence == SGX544_EVIDENCE_CONFIRMED_STATIC);
     public_registers = sgx544_public_register_candidates(&public_count);
-    assert(public_count == 5);
+    assert(public_count == 12);
     assert(public_registers[4].offset == 0x0ac8u);
     assert(public_registers[4].evidence == SGX544_EVIDENCE_PUBLIC_REFERENCE);
+    assert(public_registers[5].offset == 0x0000u);
+    assert(strcmp(public_registers[5].name, "CLKGATECTL") == 0);
+    assert(public_registers[8].offset == 0x0ad0u);
+    assert(strcmp(public_registers[8].name, "PDS_INV0") == 0);
+    assert(public_registers[11].offset == 0x0ae0u);
+    assert(strcmp(public_registers[11].name, "PDS_INV_CSC") == 0);
+    for (size_t i = 0; i < sizeof(pds_register_offsets) /
+                            sizeof(pds_register_offsets[0]); ++i) {
+        assert(public_registers[5u + i].offset == pds_register_offsets[i]);
+        assert(strcmp(public_registers[5u + i].name,
+                      pds_register_names[i]) == 0);
+        assert(public_registers[5u + i].evidence ==
+               SGX544_EVIDENCE_PUBLIC_REFERENCE);
+    }
     public_fields = sgx544_public_bitfield_candidates(&field_count);
-    assert(field_count == 23);
+    assert(field_count == 30);
     assert(public_fields[0].register_offset == 0x0024u);
     assert(public_fields[0].lsb == 24u && public_fields[0].width == 8u);
+    assert(strcmp(public_fields[23].name, "PDS_CLKG") == 0);
+    assert(public_fields[23].register_offset == 0x0000u);
+    assert(public_fields[23].lsb == 14u && public_fields[23].width == 2u);
+    assert(strcmp(public_fields[26].name, "PDS_INV0_DSC") == 0);
+    assert(public_fields[26].register_offset == 0x0ad0u);
+    assert(strcmp(public_fields[29].name, "PDS_INV_CSC_KICK") == 0);
+    assert(public_fields[29].register_offset == 0x0ae0u);
+    for (size_t i = 0; i < sizeof(pds_field_offsets) /
+                            sizeof(pds_field_offsets[0]); ++i) {
+        assert(public_fields[23u + i].register_offset == pds_field_offsets[i]);
+        assert(public_fields[23u + i].lsb == pds_field_lsbs[i]);
+        assert(public_fields[23u + i].width == pds_field_widths[i]);
+        assert(strcmp(public_fields[23u + i].name, pds_field_names[i]) == 0);
+    }
 }
 
 int

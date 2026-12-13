@@ -1,6 +1,9 @@
 #include "sgx544/capabilities.h"
+#include "sgx544/draw_count.h"
+#include "sgx544/heaps.h"
 #include "sgx544/registers.h"
 #include "sgx544/stream.h"
+#include "sgx544/usp.h"
 #include "sgx544/phas.h"
 #include "sgx544/pds_aux.h"
 
@@ -42,6 +45,20 @@ fail_status(enum sgx544_status status)
     return 2;
 }
 
+static int
+parse_u32(const char *text, uint32_t *value)
+{
+    char *end;
+    unsigned long long parsed;
+
+    errno = 0;
+    parsed = strtoull(text, &end, 0);
+    if (errno != 0 || end == text || *end != '\0' || parsed > UINT32_MAX)
+        return 0;
+    *value = (uint32_t)parsed;
+    return 1;
+}
+
 int
 main(int argc, char **argv)
 {
@@ -49,12 +66,78 @@ main(int argc, char **argv)
     size_t size;
     enum sgx544_status status;
 
+    if (argc == 4 && strcmp(argv[1], "p5200-gl-drawarrays-word0") == 0) {
+        uint32_t mode;
+        uint32_t requested_count;
+        uint32_t word0;
+        if (!parse_u32(argv[2], &mode) ||
+            !parse_u32(argv[3], &requested_count) ||
+            !sgx544_p5200_gl_drawarrays_word0_candidate(mode, requested_count,
+                                                        &word0)) {
+            fprintf(stderr,
+                    "sgx544-inspect: expected a raw mode in 0..6 and a "
+                    "32-bit unsigned count\n");
+            return 2;
+        }
+        printf("raw-mode=%" PRIu32 " requested-count=%" PRIu32
+               " candidate-word0=0x%08" PRIx32
+               " (partial; runtime dispatch and VDM meaning unknown)\n",
+               mode, requested_count, word0);
+        return 0;
+    }
+
+    if (argc == 4 && strcmp(argv[1], "p5200-gl-work-count") == 0) {
+        uint32_t mode;
+        uint32_t requested_count;
+        uint32_t helper_output;
+        if (!parse_u32(argv[2], &mode) ||
+            !parse_u32(argv[3], &requested_count) ||
+            !sgx544_p5200_draw_count_helper(mode, requested_count,
+                                            &helper_output)) {
+            fprintf(stderr,
+                    "sgx544-inspect: expected a raw mode in 0..6 and a "
+                    "32-bit unsigned count\n");
+            return 2;
+        }
+        printf("raw-mode=%" PRIu32 " requested-count=%" PRIu32
+               " helper-output=%" PRIu32 " (raw; hardware meaning unknown)\n",
+               mode, requested_count, helper_output);
+        return 0;
+    }
+
+    if (argc == 2 && strcmp(argv[1], "p5200-heaps") == 0) {
+        size_t count;
+        const struct sgx544_heap_description *heaps =
+            sgx544_p5200_heap_descriptions(&count);
+        for (size_t i = 0; i < count; ++i) {
+            printf("record-word=0x%02" PRIx32 " id=0x%08" PRIx32
+                   " name=\"%s\" backing-store=\"%s\" "
+                   "base=0x%08" PRIx32 " size=0x%08" PRIx32
+                   " attributes=0x%08" PRIx32 " heap-type-raw=%" PRIu32
+                   " handle-raw=0x%08" PRIx32 " allocator-raw=0x%08" PRIx32
+                   " data-page-size=0x%08" PRIx32 " x-tile-stride=%" PRIu32
+                   " name-section-offset=0x%04" PRIx32
+                   " bs-section-offset=0x%04" PRIx32 "\n",
+                   heaps[i].entry_word_offset, heaps[i].id, heaps[i].name,
+                   heaps[i].backing_store_name, heaps[i].base_value,
+                   heaps[i].size_bytes, heaps[i].raw_attributes,
+                   heaps[i].raw_heap_type, heaps[i].raw_heap_handle,
+                   heaps[i].raw_local_allocator, heaps[i].data_page_size_bytes,
+                   heaps[i].x_tile_stride, heaps[i].name_section_offset,
+                   heaps[i].backing_store_name_section_offset);
+        }
+        return 0;
+    }
+
     if (argc != 3) {
         fprintf(stderr,
-                "usage: %s {phas-asm|phas-dis|pds-aux|program-bytes|ccb-records|kick-lists|staging} FILE\n"
+                "usage: %s {phas-asm|phas-dis|pds-aux|program-bytes|ccb-records|kick-lists|staging|usp} FILE\n"
+                "       %s p5200-heaps\n"
+                "       %s p5200-gl-work-count MODE COUNT\n"
+                "       %s p5200-gl-drawarrays-word0 MODE COUNT\n"
                 "program-bytes emits byte-preserving .byte directives; it does not decode ISA.\n"
                 "pds-aux reads 16 raw little-endian descriptor dwords and reports one observed emitter subset.\n",
-                argv[0]);
+                argv[0], argv[0], argv[0], argv[0]);
         return 2;
     }
     int assemble = !strcmp(argv[1], "phas-asm");
@@ -74,7 +157,50 @@ main(int argc, char **argv)
                 strerror(errno));
         return 2;
     }
-    if (strcmp(argv[1], "pds-aux") == 0) {
+    if (strcmp(argv[1], "usp") == 0) {
+        struct sgx544_usp_view view;
+        enum sgx544_usp_status usp_status =
+            sgx544_usp_parse_container(data, size, &view);
+        if (usp_status == SGX544_USP_OK || usp_status == SGX544_USP_PARTIAL) {
+            printf("magic=0x%08" PRIx32 " version=0x%08" PRIx32
+                   " declared-body-bytes=%" PRIu32 "\n",
+                   sgx544_read_le32(data), sgx544_read_le32(data + 4u),
+                   sgx544_read_le32(data + 8u));
+            printf("type1 raw-word-array-count=%" PRIu32 " @0x%zx\n",
+                   view.word_array_count, view.word_array_offset);
+            printf("type1 records-a=%u @0x%zx records-b=%" PRIu32
+                   " @0x%zx records-c=%u @0x%zx short-records=%u @0x%zx\n",
+                   view.record_a_count, view.record_a_offset,
+                   view.record_b_count, view.record_b_offset,
+                   view.record_c_count, view.record_c_offset,
+                   view.short_record_count, view.short_records_offset);
+            printf("type1 bitmap-a-present=%s bits=%u bytes=%zu @0x%zx; "
+                   "bitmap-bits=%u bytes=%zu @0x%zx; pairs=%u @0x%zx\n",
+                   view.optional_bitmap_present ? "yes" : "no",
+                   view.optional_bitmap_bits, view.optional_bitmap_bytes,
+                   view.optional_bitmap_offset, view.bitmap_bits,
+                   view.bitmap_bytes, view.bitmap_offset, view.pair_count,
+                   view.pairs_offset);
+            printf("record-count=%zu terminal-tag=8 @0x%zx parse=%s\n",
+                   view.record_count, view.terminal_tag_offset,
+                   sgx544_usp_status_string(usp_status));
+            for (size_t tag = 1; tag <= 8u; ++tag) {
+                if (view.tag_counts[tag] != 0u)
+                    printf("tag-%zu count=%" PRIu32 "%s\n", tag,
+                           view.tag_counts[tag], tag >= 2u && tag <= 7u
+                               ? " (payload semantics opaque)" : "");
+            }
+            if (usp_status == SGX544_USP_PARTIAL)
+                puts("tag 2..7 payloads are framing-only; no USSE2 decoding is claimed");
+        } else {
+            fprintf(stderr, "sgx544-inspect: %s\n",
+                    sgx544_usp_status_string(usp_status));
+            free(data);
+            return 2;
+        }
+        free(data);
+        return 0;
+    } else if (strcmp(argv[1], "pds-aux") == 0) {
         struct sgx544_pds_aux_descriptor descriptor;
         struct sgx544_pds_aux_result result;
         _Alignas(16) uint8_t generated[512];
