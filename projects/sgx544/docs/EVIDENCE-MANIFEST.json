@@ -1,6 +1,6 @@
 {
   "schema": "sgx544-evidence-manifest-v1",
-  "scope": "static observations from external P5200 binaries and cited public SGX544 interfaces; vendor binaries and local Ghidra databases are excluded from the public source archive",
+  "scope": "Static observations from external P5200 binaries, Amazon SGX544 rev. 112 and Onda V972 SGX544 rev. 115 artifacts, and cited public SGX544 interfaces; vendor binaries and local Ghidra databases are excluded from the public source archive",
   "sources": [
     {
       "path": "external/P5200/libGLESv2_POWERVR_SGX544_115.so",
@@ -42,7 +42,7 @@
       "sha256": "7b589130c73fe29fb7b5aa1869103be774130f31d268231976e165d3dc0de82b",
       "format": "ELF32 i386, little-endian",
       "authority": "shipped artifact; hash-pinned P5200 library analyzed read-only with Ghidra",
-      "notes": "Contains selected Uniflex/USC exports and assertion strings. Fresh read-only Ghidra 12.1.4 analysis confirms texture-state helper exports at ELF VAs 0x12b940 and 0x12ba60 and shared vector operand helpers at 0x161ba0/0x161d40; independent i386 objdump cross-checks their operations. The ELF and any separate debug companion are not included in this source tree."
+      "notes": "Contains selected Uniflex/USC exports and assertion strings. Fresh read-only Ghidra 12.1.4 analysis confirms texture-state helper exports at ELF VAs 0x12b940 and 0x12ba60, shared vector operand helpers at 0x161ba0/0x161d40, and the USP writer at ELF VA 0x133390, which emits magic 0x55535020, version 0x25, declared size total-minus-12, and terminal tag 8. Independent i386 objdump cross-checks the writer's initial bytes. The ELF and any separate debug companion are not included in this source tree."
     },
     {
       "path": "external/P5200/gralloc.clovertrail.so.1.12.2701748",
@@ -85,6 +85,174 @@
       "format": "public SGX544MP/A83T register reference",
       "authority": "historical public reference",
       "notes": "Register names, public offsets and selected bitfields are candidates for that integration only. The public EVENT_KICK0 offset 0x0ac8 differs from P5200's observed 0x8ac8."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/services4/srvkm/hwdefs/sgx544defs.h",
+      "sha256": "d1cde7cc4394b08fee3b982e291bf49d222c9a3e88fc79c258af4ef7afe81687",
+      "format": "C header; SGX544 register definitions",
+      "authority": "public source at pinned commit; header declares dual MIT/GPLv2 license",
+      "notes": "Only selected register labels, offsets, masks and shifts are recorded as public candidates. Header text is not included. PDS clock-gate and invalidation behavior is not validated on P5200 or hardware."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/config_kernel.h",
+      "sha256": "633e7eb2e074fffb2b6c39fff50a275e21aad00c2f4e0caa00c806901696c792",
+      "format": "public DDK build configuration header",
+      "authority": "public source at pinned commit",
+      "notes": "Sets SGX_FEATURE_MP and SGX_FEATURE_MP_CORE_COUNT 1 for this Sunxi build; does not establish P5200 build flags."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/Makefile",
+      "sha256": "45bedbee3eb31a0fb3a2fd8b78a241583cca56f12a32d30ee9053bb2e7099d42",
+      "format": "public DDK build configuration makefile",
+      "authority": "public source at pinned commit",
+      "notes": "CONFIG_PVR_SGXCORE_544 selects SGX544, SGX_CORE_REV=115 and SGXCORE=544 in this build."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/services4/srvkm/devices/sgx/sgxreset.c",
+      "sha256": "9eef409b4acfd96e096ce0cf372bdbeb0ba57fd2b8842e64853f9e18c71460d3",
+      "format": "C source; SGX reset and clock initialization routines",
+      "authority": "public source at pinned commit; file declares dual MIT/GPLv2 license",
+      "notes": "Static control flow shows SGXInitClocks writes clock-gate words from runtime state. SGXResetSoftReset's PDS reset bit is in the non-MP branch; this public Sunxi configuration enables MP. No hardware execution is established."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/services4/srvkm/devices/sgx/sgxinit.c",
+      "sha256": "27d53e714b1b5eaa7887fc9677976246d6f0ef7c03cb75f70e8b54972f445f2b",
+      "format": "C source; SGX initialization state handling",
+      "authority": "public source at pinned commit; file declares dual MIT/GPLv2 license",
+      "notes": "Copies clock-gate register values from psInitInfo into device state; literal values are not supplied at these sites."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/services4/srvkm/devices/sgx/sgxconfig.h",
+      "sha256": "9b9c8b1765a2cb337946276e8385aed958f5c870a05708f5e9c2788a36772503",
+      "format": "C header; SGX heap configuration macros",
+      "authority": "public source at pinned commit; header declares dual MIT/GPLv2 license",
+      "notes": "Under the selected SGX544 rev. 115 32-bit, non-extended-address, non-BRN31620 configuration, defines the same PDS/USSE heap base and maximum-size ranges as the P5200 registration table."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/services4/srvkm/hwdefs/sgxfeaturedefs.h",
+      "sha256": "0f3e2d7170c81a882b371023159b5a6112232431c43c2113b031b4bf7b9ba7e4",
+      "format": "C header; SGX544 hardware feature definitions",
+      "authority": "public source at pinned commit; header declares dual MIT/GPLv2 license",
+      "notes": "SGX544 selects a 32-bit address space and the full-range EDM vertex PDS-address feature."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/services4/srvkm/hwdefs/sgxerrata.h",
+      "sha256": "b6b7a7e53708f9b9516d3b53a317c27bea9aa9b2302c853b1d1d944ac3554e4d",
+      "format": "C header; SGX revision errata selection",
+      "authority": "public source at pinned commit; header declares dual MIT/GPLv2 license",
+      "notes": "Revision 115 selects BRN31780/33657/36513 as configured and does not define FIX_HW_BRN_31620; this controls which sgxconfig.h heap branch is preprocessed."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/include4/sgxapi_km.h",
+      "sha256": "6b7c444bd2a3e800a8ab4c9e5586589d3f3e940a104701c9eb618cc0dcba4ccd",
+      "format": "C header; SGX heap IDs and USE code segment spacing",
+      "authority": "public source at pinned commit; header declares dual MIT/GPLv2 license",
+      "notes": "Sets SGX_USE_CODE_SEGMENT_RANGE_BITS=23 for SGX544 and maps SGX_3DPARAMETERS_HEAP_ID to the per-context heap when SUPPORT_PERCONTEXT_PB is enabled."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/services4/srvkm/include/device.h",
+      "sha256": "8a1df0ef767eb57d8808c4ac162095d0fe7ed83018c4ba408467b85093c70470",
+      "format": "C header; DEVICE_MEMORY_HEAP_INFO structure and heap-type enum",
+      "authority": "public source at pinned commit; header declares dual MIT/GPLv2 license",
+      "notes": "The 11-dword, 0x2c-byte public heap structure matches the P5200 registration record stride and field order; the public heap-type enum labels raw values 0-3. No implementation text is copied."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/include4/services.h",
+      "sha256": "d595145e40d6c613ef05940fc1a86e3d7b2faa984a5a79fd8b9ccc47b3aad780",
+      "format": "C header; public Services allocation and heap attribute constants",
+      "authority": "public source at pinned commit; header declares dual MIT/GPLv2 license",
+      "notes": "Defines the public RAM-backed, write-combine, single-process and multi-process flag values used to interpret the P5200 raw 0x14200 and 0x24200 attribute combinations."
+    },
+    {
+      "path": "https://github.com/KhronosGroup/OpenGL-Registry/blob/main/api/GLES2/gl2.h",
+      "sha256": null,
+      "format": "Public OpenGL ES 2 header",
+      "authority": "Khronos OpenGL-Registry",
+      "notes": "Used only to label the P5200 helper's raw mode values 0-6 with the standard GLES2 primitive-mode enum names; no header code is copied."
+    },
+    {
+      "path": "local-artifacts/OMAP4470-SGX544-112-Amazon-Jem-5163520.zip",
+      "sha256": "69d3cc6018382b724289aa0205af84ac040f82410060f1fd87f1aea5829b780b",
+      "format": "ZIP bundle with selected OTA members and analysis notes; not the full firmware image",
+      "authority": "Local artifact; its README attributes the extracted member to Amazon Kindle Fire HD 8.9 (2012, jem) OTA 8.5.1 build 5163520",
+      "notes": "Archive integrity checked locally. The full OTA signature and whole-image digest were not verified. The ZIP itself is not included in the open-source project."
+    },
+    {
+      "path": "local-artifacts/OMAP4470-SGX544-112-Amazon-Jem-5163520.zip::system/lib/modules/pvrsrvkm_sgx544_112.ko",
+      "sha256": "9206b92f11c687f4287f880983414b67f5a9b2de332042fed367f2c5d0cfb516",
+      "format": "ELF32 ARM EABI5 relocatable kernel module; .symtab and DWARF debug sections",
+      "authority": "Shipped binary member in the locally supplied selected-member bundle",
+      "notes": "Build ID f3418a933c57b61360a4511e0928ca3c0e48a805. readelf and llvm-dwarfdump independently confirm .debug_info, .debug_line, .debug_str, .debug_loc and .symtab; llvm-dwarfdump --verify reports no errors across 43 CUs. Binary excluded from the open-source project."
+    },
+    {
+      "path": "https://developer.amazon.com/docs/device-specs/ft-device-specifications-firehd-models",
+      "sha256": null,
+      "format": "Amazon Fire HD device specifications",
+      "authority": "Amazon official product documentation",
+      "notes": "Identifies the 2012 Kindle Fire HD 8.9 model with TI OMAP4470. Used for product-family context, not to authenticate the local ELF."
+    },
+    {
+      "path": "https://www.ti.com/lit/po/swpt049/swpt049.pdf",
+      "sha256": null,
+      "format": "Texas Instruments OMAP4470 product brief",
+      "authority": "Texas Instruments official documentation",
+      "notes": "Identifies PowerVR SGX544 as the OMAP4470 graphics core."
+    },
+    {
+      "path": "https://fireos-tablet-src.s3.amazonaws.com/SPWlgIcokOMeToXmq2SpflNXkD/update-kindle-8.5.1_user_5163520.bin",
+      "sha256": null,
+      "format": "Amazon Kindle Fire HD 8.9 OTA image URL cited by the local bundle",
+      "authority": "Upstream object named by the local artifact README",
+      "notes": "The 1377-entry central directory was fetched with HTTP 206. A separate 206 range for pvrsrvkm_sgx544_112.ko decompresses to the pinned member SHA-256. The full image was not downloaded or signature-verified."
+    },
+    {
+      "path": "local-artifacts/Onda_V972_4.1_LS.zip",
+      "sha256": "a2fd64f98c80e4fd0b9bc42591a904221aaa7a34bffd6727999a9c36c96cac83",
+      "format": "third-party mirror package containing an Allwinner IMAGEWTY image",
+      "authority": "local artifact; package credits identify third-party mirror sites; not authenticated as official Onda firmware",
+      "notes": "Deleted from Downloads after verifying the selected PowerVR user-space libraries have no DWARF, under user authorization. A temporary analysis extraction of the kernel module and selected libraries remains outside the source tree. No artifact is included in the public archive."
+    },
+    {
+      "path": "local-artifacts/Onda_V972_4.1_LS.zip::pvrsrvkm.ko",
+      "sha256": "bc69e7fcab6c6dd2269f9dea13bfda2f9ddd88c871866a089a099a87f07312e6",
+      "format": "ELF32 ARM EABI5 relocatable kernel module with .symtab and DWARF",
+      "authority": "extracted member of the local third-party Onda V972 package",
+      "notes": "Build ID ec88d2e259b559024fe9b534a2b3a7170cd5d97a; vermagic 3.3.0 SMP preempt mod_unload modversions ARMv7 p2v8; modinfo license Dual MIT/GPL. llvm-dwarfdump --verify reports no errors across 42 compilation units. The module is not included."
+    },
+    {
+      "path": "local-artifacts/Onda_V972_4.1_LS.zip::vendor/lib/egl/libGLESv2_POWERVR_SGX544_115.so",
+      "sha256": "22bfef07ace7fe54c1595e66f2c757093eb6f415fc30dd4dc3830e9ee589a7be",
+      "format": "ELF32 ARM shared library; stripped debug sections/symbol table",
+      "authority": "extracted member of the local third-party Onda V972 package",
+      "notes": "Build string 1.10@2379759 and .gnu_debuglink present; no .debug_* or .symtab. Read-only Ghidra analysis traces glCompileShader to FUN_00052a68, which parses the buffer returned by GLSLCompileToUniflex as a versioned, tagged container; the host implementation validates type-1 arrays and framing extents for tags 2–7 while leaving their fields opaque. No binary is included."
+    },
+    {
+      "path": "local-artifacts/Onda_V972_4.1_LS.zip::vendor/lib/libusc.so",
+      "sha256": "fe884da58f94aa4ec5cdada726939dcbf299ef81ee3a554c791058bd0c30d187",
+      "format": "ELF32 ARM shared library; stripped debug sections/symbol table",
+      "authority": "extracted member of the local third-party Onda V972 package",
+      "notes": "Has .gnu_debuglink naming libusc.dbg; the companion is absent from the extracted system filesystem. Read-only Ghidra analysis shows PVRUniFlexCompileToUspBin calls its serializer twice to measure and then write an allocated buffer. No binary is included."
+    },
+    {
+      "path": "local-artifacts/Onda_V972_4.1_LS.zip::vendor/lib/libglslcompiler.so",
+      "sha256": "3b7caa8bae31c174769fc472510c4beef8f448b39b791794378c77a7e7516eb0",
+      "format": "ELF32 ARM shared library; stripped debug sections/symbol table",
+      "authority": "extracted member of the local third-party Onda V972 package",
+      "notes": "Has .gnu_debuglink; no .debug_* or .symtab. Retained only as a temporary static-comparison input outside the project."
+    },
+    {
+      "path": "local-artifacts/Onda_V972_4.1_LS.zip::vendor/lib/libsrv_um.so",
+      "sha256": "18992d7ea13a12a9051b125328968cbd07011ee6a3d252d5f88a5e31f43b85fa",
+      "format": "ELF32 ARM shared library; stripped debug sections/symbol table",
+      "authority": "extracted member of the local third-party Onda V972 package",
+      "notes": "Has .gnu_debuglink; no .debug_* or .symtab. Retained only as a temporary static-comparison input outside the project."
+    },
+    {
+      "path": "local-artifacts/P5200/libglslcompiler.so",
+      "sha256": "8b87c1c3bbc8e3f3f0e53ccc7869e176812fd29a0516e4ca8fafa56c689c51b8",
+      "format": "ELF32 i386 shared library; stripped",
+      "authority": "local P5200 reference artifact used read-only for static call-site analysis",
+      "notes": "Contains R_386_PC32 relocations for PVRUniFlexGetInputInstDesc, PVRUniFlexInitTextureParameters, PVRUniFlexInitInst and PVRUniFlexCompileToUspBin. No binary is included."
     }
   ],
   "claims": [
@@ -516,6 +684,312 @@
         "Types 3 and 7 depend on additional gates; types 6 and 8 take diagnostic paths",
         "The optional auxiliary-word gate is caller-supplied and not fully classified",
         "No whole instruction decode, shader execution, or physical hardware validation"
+      ]
+    },
+    {
+      "id": "sgx544-public-pds-register-candidates",
+      "status": "confirmed-public-header-fields; hardware-behavior-unknown",
+      "evidence": "Pinned SGX544-specific sgx544defs.h defines CLKGATECTL.PDS_CLKG mask 0x0000c000 shift 14, CLKGATESTATUS.PDS_CLKS mask 0x80 shift 7, CLKGATECTLOVR.PDS_CLKO mask 0x0000c000 shift 14, and PDS_INV0/1/3 plus PDS_INV_CSC at the recorded offsets with one-bit fields. The public header is the evidence for names and numeric fields only.",
+      "coordinates": [
+        "sgx544defs.h EUR_CR_CLKGATECTL lines 45-70",
+        "sgx544defs.h EUR_CR_CLKGATESTATUS lines 124-149",
+        "sgx544defs.h EUR_CR_CLKGATECTLOVR lines 195-220",
+        "sgx544defs.h EUR_CR_PDS_INV0/1/3 and EUR_CR_PDS_INV_CSC lines 743-767",
+        "header SHA-256 d1cde7cc4394b08fee3b982e291bf49d222c9a3e88fc79c258af4ef7afe81687"
+      ],
+      "implementation": "src/registers.c: sgx544_public_register_candidates and sgx544_public_bitfield_candidates; tools/pds_register_extract.py; tests/host/test_pds_register_extract.py; docs/PDS-REGISTER-CANDIDATES.md",
+      "limitations": [
+        "Public SGX544 integration only; P5200 address mapping is not established",
+        "DSC, CSC and KICK meanings, access behavior, ordering and legal field values are unknown",
+        "Host tests verify metadata only and no hardware access or PDS execution was performed"
+      ]
+    },
+    {
+      "id": "sgx544-public-mp-reset-and-clock-path",
+      "status": "confirmed-public-source-conditional-control-flow; runtime-values-unknown",
+      "evidence": "The pinned Sunxi Makefile selects SGX544 core revision 115 and config_kernel.h sets SGX_FEATURE_MP. In that configuration SGXReset uses the MP branch; it writes MASTER_SOFT_RESET, initializes master BIF/system-cache state, clears MASTER_SOFT_RESET, then calls SGXInitClocks. SGXInitClocks writes CLKGATECTL/2 from psDevInfo fields populated from psInitInfo. The generic SGXResetSoftReset helper that ORs PDS_RESET is guarded by !SGX_FEATURE_MP and is not the helper selected by this configuration. A C-source identifier scan found no PDS_INV0/1/3/CSC or PDS_CLKG/CLKS/CLKO hits; only the conditional PDS_RESET use remains.",
+      "coordinates": [
+        "eurasia_km/Makefile lines 63-67",
+        "eurasia_km/config_kernel.h lines 1 and 8",
+        "sgxreset.c SGXInitClocks lines 66-82",
+        "sgxreset.c SGXResetSoftReset guard and PDS_RESET OR lines 263-311",
+        "sgxreset.c SGXReset MP branch lines 685-769",
+        "sgxinit.c init-state copies lines 292-298"
+      ],
+      "implementation": "docs/PDS-REGISTER-CANDIDATES.md; tools/pds_register_extract.py",
+      "limitations": [
+        "Applies to the pinned BPI-M3/Sunxi build configuration, not proven for Samsung P5200",
+        "The literal clock-gate values arrive through psInitInfo and are not identified here",
+        "The MP reset path does not independently prove what PDS state the core reset affects",
+        "Identifier search cannot rule out raw-offset writes or generated code",
+        "Static source analysis only; no hardware reset, clock, or PDS execution test"
+      ]
+    },
+    {
+      "id": "p5200-usse-pds-heap-registration-table",
+      "status": "confirmed-static-registration; public-ABI-layout-cross-reference; public-r115-range-cross-check",
+      "evidence": "The P5200 pvrsgx.ko allocates and clears a 0x294-byte heap array, writes 13 active 0x2c-byte DEVICE_MEMORY_HEAP_INFO-shaped records, and computes an active extent of 0x23c bytes. Direct stores and section relocations establish IDs, names, bases, sizes, raw attributes, heap-type words, 0x1000 data-page sizes and the VPB X-tile-stride value 2. Public BPI-M3 DEVICE_MEMORY_HEAP_INFO has the matching 11-dword size/order. Public Services flags decode 0x14200 as RAM-backed/write-combine/single-process and 0x24200 as RAM-backed/write-combine/multi-process. The pinned SGX544 rev. 115 configuration matches the P5200 TA, kernel, USSE, PDS, CacheCoherent/SyncInfo and per-context 3D Parameter ranges. It does not enable memory tiling, so General is larger and the VPB heap is not configured in that build.",
+      "coordinates": [
+        "P5200 pvrsgx.ko SHA-256 aa0320a5ba477d5e4d394f74f1f16e71fc1a91921f170f768ff267422923072d",
+        "SGXRegisterDevice ELF .text+0x2a480; OSAllocMem_Impl relocation at .text+0x2a586; OSMemSet relocation at .text+0x2a5a0; 13-entry writes .text+0x2a5aa..0x2a9a7; active-size computation .text+0x2a9aa..0x2a9be",
+        "Heap record stride 0x2c bytes; active extent 0x23c bytes; array zeroed for 0x294 bytes",
+        "Heap name relocation addends 0x3823..0x39a8 into .rodata.str1.1; matching file strings at 0x34783..0x3490a",
+        "Pinned public device.h DEVICE_MEMORY_HEAP_INFO fields at lines 80-114; services.h attribute masks at lines 91-105",
+        "Pinned public sgxconfig.h rev. 115 heap branch at lines 235-321; sgxinit.c heap registration at 2339-2509 and tiling range setup at 613-635"
+      ],
+      "implementation": "include/sgx544/heaps.h; src/heaps.c: sgx544_p5200_heap_descriptions; tools/sgx544_inspect.c: p5200-heaps; tests/host/test_heaps.c; tools/sgx544_heap_config_probe.py; tools/sgx544_heap_config_probe.c; docs/P5200-HEAP-MAP.md",
+      "limitations": [
+        "Public ABI field labels and enum/attribute definitions are cross-source interpretations; P5200 runtime use is not physically observed",
+        "Base fields are declared as device-virtual addresses by the public ABI, but P5200 live MMU mappings and physical backing were not read back",
+        "The VPB X-tile-stride value 2 has no validated unit or traced P5200 address-generation effect",
+        "The shared 3DParameters record has zero size; its use and later heap-handle/local-arena mutations remain unknown",
+        "Dynamic PDS allocations are not fully associated with these heap IDs; no PDS/USSE fetch, GPU execution, or physical rendering is proven",
+        "The public BPI-M3 DDK cross-check is a separate SGX544 rev. 115 integration; its selected build disables memory tiling"
+      ]
+    },
+    {
+      "id": "p5200-pb-grow-shrink-static-call-path",
+      "status": "confirmed-static-helper-flow; direct-kick-worker-not-reached",
+      "evidence": "In hash-pinned P5200 libsrv_um, SGXKickTA at ELF 0x13c57 calls the HandlePBGrowShrink helper at 0x16200 with a2=0. The helper returns when that argument is zero; only a nonzero argument and flags without mask 0x240 reach the worker at 0x15b00. This is the only direct wrapper call in .text. The worker has GrowPerContextPB/CreatePBBlock diagnostics, scans 0x18-byte entries using low-24-bit values 9/10/3, writes flag 0x40 and increments context+0x54. PBGrowShrinkComplete at 0x162a0 is called after a successful SGXKickTA submission and only relinks its queue when flag 0x40 is set. Selector values 9 and 10 match the P5200 Shared/Percontext 3DParameters heap ID suffixes.",
+      "coordinates": [
+        "P5200 libsrv_um.so.1.12.2701748 SHA-256 ccafe90d1be3b8d8b20bfdd1c2baeeace51cd4c1d4e8ae4e07e78af8590a7053",
+        "SGXKickTA call-site argument setup .text+0x13c3f..0x13c57",
+        "HandlePBGrowShrink gate and GrowPerContextPB call .text+0x16200..0x16239",
+        "GrowPerContextPB capacity/array/link/flag operations .text+0x15b00..0x15c7a",
+        "PBGrowShrinkComplete flag check and queue relink .text+0x162a0..0x162fb",
+        "PB helper diagnostic strings at file offsets 0x35638..0x3594c",
+        "Retained llvm-objdump output SHA-256 1e69320a659a69bf7d837a612360e336098abcb2fc7933e6189240d8208f429e"
+      ],
+      "implementation": "docs/PB-GROW-SHRINK.md; tools/p5200_pb_path_probe.py",
+      "limitations": [
+        "Static disassembly does not prove whether indirect callers, other state writers, or other configurations reach the worker",
+        "The full 0x18-byte entry schema and helper contracts at 0xb2d0, 0x15860 and 0x155f0 remain unknown",
+        "No PB allocation/update was observed at runtime; PB contents and firmware consumption are unknown",
+        "No physical device, GPU submission, or rendering validation was performed"
+      ]
+    },
+    {
+      "id": "p5200-gles-draw-count-helper",
+      "status": "confirmed-static-arithmetic-and-emitter-word0-composition; GLES2-mode-labels-cross-referenced",
+      "evidence": "The hash-pinned P5200 GLESv2 glDrawArrays path at ELF 0x1fc90 calls the helper at 0x1c990 with mode in EAX and count in EDX. The helper dispatches raw modes 0-6 through a .rodata jump table and emits the recorded arithmetic. The Khronos GLES2 header labels these values GL_POINTS through GL_TRIANGLE_FAN. glDrawArrays copies the result into ECX and passes it through the computed worker call; worker 0x1f6c0 passes it as the six-dword emitter's fourth argument. The emitter ORs that value with 0x81c00000 and the mode-indexed selector-table value into word 0. The internal error string calls the helper GetNumIndices. The result's VDM/hardware meaning and runtime dispatch remain unknown.",
+      "coordinates": [
+        "P5200 libGLESv2_POWERVR_SGX544_115.so.1.12.2701748 SHA-256 2d8c70a0e4432f2b9dddc85fe8ae38a0f2421621fa60064ca7e57aa73ef8f91c",
+        "glDrawArrays mode/count setup and helper call .text+0x1fd70..0x1fd79",
+        "GetNumIndices mode bounds and dispatch .text+0x1c990..0x1c9c8",
+        "Mode jump table .rodata VA/file offset 0x8fddc, seven dwords",
+        "Mode arithmetic targets .text+0x1c9d0, 0x1c9de, 0x1c9f0, 0x1c9f8, 0x1ca08 and 0x1ca18",
+        "Helper result passed into computed dispatch .text+0x1ff0e..0x1ff39; candidate worker forwards it to emitter .text+0x1f7bc..0x1f7db",
+        "Emitter word-0 composition .text+0x5c060..0x5c06f; mode selector table .rodata+0x95680",
+        "GetNumIndices diagnostic string at .rodata VA/file offset 0x8ff70",
+        "Khronos GLES2 GL primitive enums GL_POINTS=0 through GL_TRIANGLE_FAN=6"
+      ],
+      "implementation": "include/sgx544/draw_count.h; src/draw_count.c; tools/sgx544_inspect.c: p5200-gl-work-count/p5200-gl-drawarrays-word0; tests/host/test_draw_count.c; docs/GL-DRAW-COUNT.md; docs/DRAW-PATH.md",
+      "limitations": [
+        "The helper output is only a statically observed intermediate value; it is not identified as a hardware vertex/index count",
+        "The computed worker branch is not runtime traced and the six-dword command class remains unconfirmed",
+        "The tool reproduces this P5200 userspace behavior only and does not encode a complete VDM stream",
+        "Host tests validate arithmetic and bounds, not command acceptance, rendering, or physical acceleration"
+      ]
+    },
+    {
+      "id": "amazon-sgx544-rev112-kernel-dwarf-symbols",
+      "status": "confirmed-static-elf-metadata",
+      "evidence": "The hash-pinned module has ELF32 ARM EABI5 identity, Build ID f3418a933c57b61360a4511e0928ca3c0e48a805, .symtab and .debug_info/.debug_line/.debug_str/.debug_loc. llvm-dwarfdump --verify reports no errors across 43 compilation units. The names and line tables include SGX initialization, MMU, kick, CCB and shared-PB routines.",
+      "coordinates": [
+        "ELF section table: .debug_info, .debug_line, .debug_str, .debug_loc, .symtab",
+        "ELF .text+0x29d88 SGXRegisterDevice",
+        "ELF .text+0x2b644 SGXInitialise",
+        "ELF .text+0x2cd08 SGXScheduleCCBCommand",
+        "ELF .text+0x2cf9c SGXScheduleCCBCommandKM",
+        "ELF .text+0x2d6a4 SGXDoKickKM",
+        "ELF .text+0x2e5fc MMU_UnmapPages; .text+0x2f5c4 MMU_MapPages",
+        "ELF .text+0x2f790 MMU_Alloc; .text+0x2fdf4 MMU_Initialise",
+        "ELF .text+0x30a68 SGXUnrefSharedPBDescKM; .text+0x30ab4 SGXFindSharedPBDescKM; .text+0x30cbc SGXAddSharedPBDescKM"
+      ],
+      "implementation": "docs/AMAZON-REV112-DWARF.pt-BR.md; tools/sgx544_dwarf_layouts.py",
+      "limitations": [
+        "This is metadata from one SGX544 rev. 112 kernel binary, not an analysis of runtime behavior",
+        "The full Amazon OTA signature and whole-image digest were not verified",
+        "The rev. 112 OMAP4470 integration is not presumed equivalent to Samsung P5200 rev. 115",
+        "No binary or Ghidra database is included in the open-source tree"
+      ]
+    },
+    {
+      "id": "amazon-sgx544-rev112-ccb-ta-pb-layouts",
+      "status": "confirmed-static-dwarf-layouts",
+      "evidence": "DWARF DIEs in the hash-pinned module describe _SGXMKIF_COMMAND_ size 0x20 with service address +0, cache control +4 and data[6] +8; _PVRSRV_SGX_KERNEL_CCB_ size 0x2000 with asCommands[256]; _PVRSRV_SGX_CCB_CTL_ size 8 with write/read values at +0/+4; _SGXMKIF_CMDTA_SHARED_ size 0x468; and _PVRSRV_STUB_PBDESC_ size 0x30.",
+      "coordinates": [
+        "DWARF services4/include/sgx_mkif_km.h: SGXMKIF_COMMAND, PVRSRV_SGX_KERNEL_CCB, PVRSRV_SGX_CCB_CTL",
+        "DWARF services4/include/sgx_mkif_km.h: SGXMKIF_CMDTA_SHARED",
+        "DWARF services4/srvkm/devices/sgx/sgxinfokm.h: PVRSRV_STUB_PBDESC",
+        "ELF .text+0x30a68, +0x30ab4, +0x30cbc: shared-PB unref/find/add symbols"
+      ],
+      "implementation": "docs/AMAZON-REV112-DWARF.pt-BR.md; docs/CCB-STRUCTURE.md; tools/sgx544_dwarf_layouts.py; tools/test_sgx544_dwarf_layouts.py",
+      "limitations": [
+        "CCB control-cell units and data-word semantics remain unknown",
+        "The CCB is a driver-to-microkernel software interface, not a VDM packet definition",
+        "PVRSRV_STUB_PBDESC is a driver-side software object, not the hardware PB block format",
+        "No firmware consumption or physical GPU execution is established"
+      ]
+    },
+    {
+      "id": "amazon-sgx544-rev112-mmu-layouts",
+      "status": "confirmed-static-dwarf-layouts",
+      "evidence": "Complete DWARF structures describe _MMU_CONTEXT_ size 0x1050, _MMU_HEAP_ size 0x50, DEV_ARENA_DESCRIPTOR_TAG size 0x1c and _PDUMP_MMU_ATTRIB_ size 0x30. MMU_HEAP includes named page-directory/table shifts, widths, masks and counts; PDUMP_MMU_ATTRIB includes data-page mask, PTE-valid value, PT size, alignment shifts, PDE mask and alignment shift.",
+      "coordinates": [
+        "DWARF services4/srvkm/include/device.h: _MMU_CONTEXT_, _MMU_HEAP_",
+        "DWARF services4/srvkm/include/device.h: DEV_ARENA_DESCRIPTOR_TAG",
+        "DWARF debug types: _PDUMP_MMU_ATTRIB_",
+        "ELF .text+0x2e2e8 MMU_InvalidateDirectoryCache",
+        "ELF .text+0x2e5fc MMU_UnmapPages; .text+0x2f5c4 MMU_MapPages",
+        "ELF .text+0x2f790 MMU_Alloc; .text+0x2fdf4 MMU_Initialise"
+      ],
+      "implementation": "docs/AMAZON-REV112-DWARF.pt-BR.md; tools/sgx544_dwarf_layouts.py",
+      "limitations": [
+        "The DWARF gives structure layouts but not populated runtime parameter values",
+        "PDE/PTE address masks, permission bits, and actual entry encodings remain unverified",
+        "No live device-virtual mapping or page-table contents were observed",
+        "Do not assume these offsets or values transfer to rev. 115 without a second-source check"
+      ]
+    },
+    {
+      "id": "amazon-kindle-ota-rev112-ranged-member-and-debug-sidecar-inventory",
+      "status": "confirmed-static-ranged-member; full-image-authentication-unverified",
+      "evidence": "Two HTTP 206 responses from the Amazon S3 object returned the central directory and the compressed pvrsrvkm_sgx544_112.ko entry with the same ETag 1fd3a88777b508c1055a488135e14cc3-41 recorded by the local bundle. The exact module decompressed to 3107289 bytes, CRC32 7cff5d2f and SHA-256 9206b92f11c687f4287f880983414b67f5a9b2de332042fed367f2c5d0cfb516. The 1377-entry central directory has no .dbg/.debug/.dwo/.dwp/.sym/.pdb file names and no /.debug/ path. libusc_SGX544_112.so identifies libusc_SGX544_112.dbg by .gnu_debuglink CRC 0x56b2a966.",
+      "coordinates": [
+        "HTTP 206 central-directory range 631818387-633818386/633818387; 1377 ZIP entries",
+        "HTTP 206 module range 465002387-466071437; ZIP local offset 465002387, compressed size 1068980, uncompressed size 3107289",
+        "Amazon S3 ETag 1fd3a88777b508c1055a488135e14cc3-41 on both responses",
+        "libusc_SGX544_112.so SHA-256 a85e0de44e5cb10b9a71fc9101c68347a63d97ee02eca0b9d69142ede1ac570b; .gnu_debuglink CRC 0x56b2a966"
+      ],
+      "implementation": "docs/AMAZON-REV112-DWARF.pt-BR.md; tools/sgx544_dwarf_layouts.py",
+      "limitations": [
+        "Only the ZIP central-directory and module byte ranges were retrieved; the full OTA was not downloaded",
+        "This confirms member identity relative to the Amazon-hosted object, not the signature or authenticity of the full image",
+        "The no-companion result covers named central-directory entries and does not exclude an external debug service",
+        "The user-space library remains stripped; no user-space DWARF companion was found in this OTA index"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "onda-sgx544-rev115-kernel-dwarf-symbols",
+      "status": "confirmed-static-elf-metadata",
+      "evidence": "Hash-pinned pvrsrvkm.ko is ELF32 ARM EABI5 with Build ID ec88d2e259b559024fe9b534a2b3a7170cd5d97a, .symtab and DWARF sections; llvm-dwarfdump --verify reports no errors across 42 compilation units. The module metadata reports Linux 3.3.0 ARMv7 and Dual MIT/GPL.",
+      "coordinates": [
+        "ELF .text+0x257d0 SGXScheduleCCBCommand",
+        "ELF .text+0x26a38 SGXDoKickKM",
+        "DWARF services4/include/sgx_mkif_km.h and services4/include/sgxinfo.h; user-specific source-path prefix redacted"
+      ],
+      "implementation": "docs/ONDA-V972-REV115-DWARF.pt-BR.md; tools/sgx544_dwarf_layouts.py",
+      "limitations": [
+        "The package came from a third-party mirror and its authenticity was not verified",
+        "Static ELF/DWARF analysis does not establish runtime execution",
+        "The kernel module is excluded from the open-source source archive"
+      ]
+    },
+    {
+      "id": "sgx544-rev112-rev115-services-bridge-cross-check",
+      "status": "confirmed-cross-revision-static-layouts",
+      "evidence": "Hash-gated extraction from Amazon SGX544 rev. 112 and Onda SGX544 rev. 115 modules produces identical layouts for _CTL_STATUS_, _MMU_CONTEXT_, _MMU_HEAP_, _PVRSRV_SGX_KERNEL_CCB_, _PVRSRV_STUB_PBDESC_, _SGXMKIF_CMDTA_SHARED_, _SGXMKIF_COMMAND_, _SGX_CCB_KICK_, and _SGX_INTERNEL_STATUS_UPDATE_. The _SGXMKIF_CMD_TYPE_ enumeration and signed values also match exactly.",
+      "coordinates": [
+        "Onda DWARF _SGX_CCB_KICK_ size 0x28c",
+        "Onda DWARF _SGXMKIF_CMD_TYPE_ values 0 through 11 plus FORCE_I32=-1",
+        "Onda ELF .text+0x257d0 SGXScheduleCCBCommand"
+      ],
+      "implementation": "include/sgx544/bridge_kick.h; src/bridge_kick.c; tests/host/test_bridge_kick.c; docs/ONDA-V972-REV115-DWARF.pt-BR.md; tools/sgx544_dwarf_layouts.py; tools/compare_sgx544_dwarf_layouts.py; tools/test_sgx544_dwarf_layouts.py; tools/test_compare_sgx544_dwarf_layouts.py",
+      "limitations": [
+        "Services bridge classes are not hardware VDM, PDS or USSE opcodes",
+        "Handles and pointers are preserved as raw values and are not dereferenced",
+        "Matching software layouts do not establish identical firmware or hardware behavior"
+      ]
+    },
+    {
+      "id": "onda-sgx544-rev115-ccb-static-submission-path",
+      "status": "confirmed-static-code-path; physical-behavior-unverified",
+      "evidence": "SGXScheduleCCBCommand uses an 8-bit producer index, 32-byte CCB slot stride, copies eight dwords, selects a handler from device_data+0x60+class*4, commits producer/mirror updates, sets a control bit and calls OSWriteHWReg with offset 0x8ac8 and value 1 after a DSB.",
+      "coordinates": [
+        "ELF .text+0x257d0..0x259a4 SGXScheduleCCBCommand",
+        "ELF .text+0x26a38 SGXDoKickKM"
+      ],
+      "implementation": "docs/ONDA-V972-REV115-DWARF.pt-BR.md; docs/CCB-STRUCTURE.md; docs/SGX544-ARCHITECTURE.md",
+      "limitations": [
+        "The meaning of CCB payload words 2 through 7 remains unknown",
+        "The register doorbell role is inferred from submission-tail position",
+        "No physical MMIO, firmware consumption, fence completion or rendering was observed"
+      ]
+    },
+    {
+      "id": "onda-v972-userspace-debug-info-inventory",
+      "status": "confirmed-static-debug-section-inventory",
+      "evidence": "Twelve selected PowerVR shared libraries contain .gnu_debuglink but no .debug_* sections or .symtab; no referenced .dbg files occur in the extracted system filesystem. The Onda GLESv2 library string reports build 1.10@2379759.",
+      "coordinates": [
+        "libGLESv2_POWERVR_SGX544_115.so SHA-256 22bfef07ace7fe54c1595e66f2c757093eb6f415fc30dd4dc3830e9ee589a7be",
+        "libusc.so SHA-256 fe884da58f94aa4ec5cdada726939dcbf299ef81ee3a554c791058bd0c30d187",
+        "libglslcompiler.so SHA-256 3b7caa8bae31c174769fc472510c4beef8f448b39b791794378c77a7e7516eb0",
+        "libsrv_um.so SHA-256 18992d7ea13a12a9051b125328968cbd07011ee6a3d252d5f88a5e31f43b85fa"
+      ],
+      "implementation": "docs/ONDA-V972-REV115-DWARF.pt-BR.md; docs/EVIDENCE-MANIFEST.json",
+      "limitations": [
+        "No conclusion is made about external or separately distributed debug companions",
+        "Stripped libraries may still support code, string and dynamic-symbol comparison",
+        "The proprietary binaries are not included in the source archive"
+      ]
+    },
+    {
+      "id": "onda-p5200-libusc-uniflex-helper-differences",
+      "status": "confirmed-static-userspace-helper-differences",
+      "evidence": "The stripped Onda ARM libusc exports PVRUniFlexUnpackTextureStateConstantOffset at ELF .text+0xe85bc and PVRUniFlexInitTextureParameters at .text+0xe8694. ARM disassembly computes a divisor (p+2)*4 and writes 17 parameter dwords through +0x40. The hash-pinned P5200 i386 libusc exports the same names at .text+0x12b940 and +0x12ba60, computes p*4+12, and writes 18 dwords through +0x44. The first 17 initializer values match. Both builds also zero 0x150 bytes and write 0xffffffff at the start in PVRUniFlexInitInst, and both PVRUniFlexGetInputInstDesc functions accept indices through 141 with 12-byte stride.",
+      "coordinates": [
+        "Onda libusc SHA-256 fe884da58f94aa4ec5cdada726939dcbf299ef81ee3a554c791058bd0c30d187, ELF .text+0xe85bc..0xe8744",
+        "P5200 libusc SHA-256 7b589130c73fe29fb7b5aa1869103be774130f31d268231976e165d3dc0de82b, ELF .text+0x12b940..0x12bb94"
+      ],
+      "implementation": "src/texture_state.c; include/sgx544/texture_state.h; tests/host/test_texture_state.c; docs/ONDA-V972-REV115-DWARF.pt-BR.md; docs/TEXTURE-STATE-CONSTANTS.md",
+      "limitations": [
+        "This compares one Onda DDK 1.10 build to one P5200 DDK 1.12 build; differences are not generalized to all SGX544 integrations",
+        "Raw classes and texture parameter fields have no hardware descriptor meanings assigned",
+        "Host tests check reconstructed arithmetic and byte writes, not the proprietary libraries or GPU sampling"
+      ]
+    },
+    {
+      "id": "sgx544-uniflex-input-descriptor-cross-build-table",
+      "status": "confirmed-static-table-match",
+      "evidence": "PVRUniFlexGetInputInstDesc in the Onda ARM and P5200 i386 libusc exports accepts indices 0 through 141 and returns a 12-byte-stride record. Hash-gated extraction of 142 records from each resolved the third dword as a .rodata string pointer; all first two raw dwords and resolved names match 142/142. Raw pointer words differ due to separate image addresses. Onda libglslcompiler calls the getter at ELF .text+0x19d48 and uses descriptor word 1 as the loop bound for 0x28-byte records beginning at node +0x58; the P5200 libglslcompiler performs the corresponding count*0x28 traversal at its relocation site .text+0x24fae.",
+      "coordinates": [
+        "Onda libusc SHA-256 fe884da58f94aa4ec5cdada726939dcbf299ef81ee3a554c791058bd0c30d187; table .data.rel.ro.local VA 0x137b64; ELF .text+0xe871c lookup",
+        "P5200 libusc SHA-256 7b589130c73fe29fb7b5aa1869103be774130f31d268231976e165d3dc0de82b; table .data.rel.ro.local VA 0x1adbc0; ELF .text+0x12bb70 lookup",
+        "Ghidra Onda lookup address 0xf871c under that import's ELF VA + 0x10000 mapping",
+        "Onda libglslcompiler.so SHA-256 3b7caa8bae31c174769fc472510c4beef8f448b39b791794378c77a7e7516eb0; ELF .text+0x19d44..0x19dac",
+        "P5200 reference libglslcompiler.so SHA-256 8b87c1c3bbc8e3f3f0e53ccc7869e176812fd29a0516e4ca8fafa56c689c51b8; ELF .text+0x24fae..0x24fff"
+      ],
+      "implementation": "tools/uniflex_input_descriptors.py; tools/test_uniflex_input_descriptors.py; docs/UNIFLEX-INPUT-DESCRIPTORS.md; docs/ONDA-V972-REV115-DWARF.pt-BR.md",
+      "limitations": [
+        "Descriptor word 1 is confirmed only as the bound used for a compiler-side 0x28-byte record loop; its formal field name is unknown",
+        "The other numeric descriptor word and node fields remain unlabeled",
+        "The names and records describe compiler input descriptors, not hardware USSE2 or PDS instruction encodings",
+        "Compiler lowering, hardware encoding, and runtime use are not established",
+        "The full normalized table and all vendor binaries are excluded from the source tree"
+      ]
+    },
+    {
+      "id": "sgx544-uniflex-usp-container-framing",
+      "status": "confirmed-static-envelope-and-record-extents; payload-semantics-partial",
+      "evidence": "P5200 DDK 1.12 libusc writer FUN_00143390 emits raw dword 0x55535020, version 0x25, output-size-minus-12, and type markers 1 and terminal 8; its PVRUniFlexCompileToUspBin path calls the serializer once for size and again to fill the allocated output buffer. Onda DDK 1.10 libusc exhibits the same two-pass shape. The Onda rev. 115 GLES consumer FUN_00052a68 reads the versioned envelope, parses a 124-byte fixed type-1 region plus count-delimited arrays, and checks the consumed length at terminal tag 8. Static read widths establish tag-2 payload extent 20+10*count and fixed extents of 10, 2, 56, 74 and 82 bytes for tags 3 through 7. Onda GLSLCompileToUniflex passes the output pointer at its compiler object +0x98 to this parser during glCompileShader.",
+      "coordinates": [
+        "P5200 libusc SHA-256 7b589130c73fe29fb7b5aa1869103be774130f31d268231976e165d3dc0de82b; ELF VA 0x133390 / Ghidra 0x143390",
+        "Onda libusc SHA-256 fe884da58f94aa4ec5cdada726939dcbf299ef81ee3a554c791058bd0c30d187; PVRUniFlexCompileToUspBin ELF VA 0xe82a4 / Ghidra 0xf82a4; serializer ELF VA 0xece54 / Ghidra 0xfce54",
+        "Onda GLESv2 SHA-256 22bfef07ace7fe54c1595e66f2c757093eb6f415fc30dd4dc3830e9ee589a7be; parser ELF VA 0x42a68 / Ghidra 0x52a68; 4-byte read helper Ghidra 0x503f4",
+        "Onda libglslcompiler SHA-256 3b7caa8bae31c174769fc472510c4beef8f448b39b791794378c77a7e7516eb0; GLSLCompileToUniflex ELF VA 0x895c / Ghidra 0x1895c; adapter Ghidra 0x2a294",
+        "Type-1 fixed region: absolute file offsets 0x10..0x8b; count fields at 0x28, 0x4e, 0x50, 0x52, 0x56, 0x82, 0x84 and 0x86",
+        "Onda GLES parser Ghidra addresses 0x50784 (tag 2), 0x50990 (tag 5), 0x50f94 (tag 6); type 3, 4 and 7 reads are inline in 0x52a68"
+      ],
+      "implementation": "include/sgx544/usp.h; src/usp.c; tools/sgx544_inspect.c: usp; tests/host/test_usp.c; tests/host/test_usp_cli.py; docs/USP-FORMAT.pt-BR.md",
+      "limitations": [
+        "The type-1 record grammar and tags 2–7 extents come from the Onda rev. 115 DDK 1.10 consumer, while the canonical magic is directly observed in the P5200 DDK 1.12 writer; full cross-version equivalence is not established",
+        "The Onda consumer accepts an alternate first dword 0x55 and selects a different callback table; that representation is not decoded",
+        "Tags 2 through 7 are framed but their payload fields and semantics are not decoded",
+        "The host tests use synthetic buffers because no real USP output sample was found",
+        "The observed GLES parser creates a host-side shader object; GPU upload, USSE2 executable boundaries, and execution are not established"
       ]
     }
   ]

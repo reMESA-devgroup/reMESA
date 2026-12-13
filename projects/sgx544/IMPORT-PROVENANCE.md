@@ -18,3 +18,12 @@ records or removing their credits. The [evidence manifest](docs/EVIDENCE-MANIFES
 identifies the external files used in the analysis. None of those binaries,
 debug files or Ghidra databases are part of the import. AI helped edit the
 documentation for this update.
+
+## r244 workbench
+
+Imported from the supplied `sgx544-open-source-r244.zip` (243,115 bytes;
+SHA-256 `1b43571ff92423d7193f49ae39b7abc44a4490d337056f7b4f8b5094d3aff2f2`).
+Only source, documentation and text fixtures were imported. No vendor
+binary, firmware, DWARF object or Ghidra database was committed. The
+existing license, notices and earlier research files were retained.
+AI assisted the English documentation and import validation.

@@ -58,6 +58,55 @@ static const struct sgx544_register_description public_candidates[] = {
         .name = "EVENT_KICK0",
         .source = "linux-sunxi.org/SGX544MP/Registers; PVRSGX_hwdoc Release 1.0",
         .note = "Public table differs by 0x8000 from P5200's observed 0x8ac8 offset."
+    },
+    {
+        .offset = 0x0000u, .observed_value = 0, .width_bits = 32u,
+        .evidence = SGX544_EVIDENCE_PUBLIC_REFERENCE,
+        .name = "CLKGATECTL",
+        .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+        .note = "SGX544 public header candidate; no P5200 clock-gate access was established."
+    },
+    {
+        .offset = 0x0008u, .observed_value = 0, .width_bits = 32u,
+        .evidence = SGX544_EVIDENCE_PUBLIC_REFERENCE,
+        .name = "CLKGATESTATUS",
+        .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+        .note = "SGX544 public header candidate; no P5200 clock-gate access was established."
+    },
+    {
+        .offset = 0x000cu, .observed_value = 0, .width_bits = 32u,
+        .evidence = SGX544_EVIDENCE_PUBLIC_REFERENCE,
+        .name = "CLKGATECTLOVR",
+        .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+        .note = "SGX544 public header candidate; no P5200 clock-gate access was established."
+    },
+    {
+        .offset = 0x0ad0u, .observed_value = 0, .width_bits = 32u,
+        .evidence = SGX544_EVIDENCE_PUBLIC_REFERENCE,
+        .name = "PDS_INV0",
+        .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+        .note = "Public name and offset only; DSC effect and ordering are unknown."
+    },
+    {
+        .offset = 0x0ad4u, .observed_value = 0, .width_bits = 32u,
+        .evidence = SGX544_EVIDENCE_PUBLIC_REFERENCE,
+        .name = "PDS_INV1",
+        .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+        .note = "Public name and offset only; DSC effect and ordering are unknown."
+    },
+    {
+        .offset = 0x0adcu, .observed_value = 0, .width_bits = 32u,
+        .evidence = SGX544_EVIDENCE_PUBLIC_REFERENCE,
+        .name = "PDS_INV3",
+        .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+        .note = "Public name and offset only; DSC effect and ordering are unknown."
+    },
+    {
+        .offset = 0x0ae0u, .observed_value = 0, .width_bits = 32u,
+        .evidence = SGX544_EVIDENCE_PUBLIC_REFERENCE,
+        .name = "PDS_INV_CSC",
+        .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+        .note = "Public name and offset only; KICK effect and ordering are unknown."
     }
 };
 
@@ -102,7 +151,35 @@ static const struct sgx544_bitfield_description public_bitfields[] = {
     PUBLIC_BIT(0x0080u, 3u, "SOFT_RESET_TE_RESET", "Public reference field."),
     PUBLIC_BIT(0x0080u, 2u, "SOFT_RESET_DPM_RESET", "Public reference field."),
     PUBLIC_BIT(0x0080u, 1u, "SOFT_RESET_VDM_RESET", "Public reference field."),
-    PUBLIC_BIT(0x0080u, 0u, "SOFT_RESET_BIF_RESET", "Public reference field.")
+    PUBLIC_BIT(0x0080u, 0u, "SOFT_RESET_BIF_RESET", "Public reference field."),
+    { .register_offset = 0x0000u, .lsb = 14u, .width = 2u,
+      .name = "PDS_CLKG",
+      .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+      .note = "Public field mask 0x0000c000; behavior and legal encodings are unknown." },
+    { .register_offset = 0x0008u, .lsb = 7u, .width = 1u,
+      .name = "PDS_CLKS",
+      .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+      .note = "Public field mask 0x00000080; status semantics are not independently validated." },
+    { .register_offset = 0x000cu, .lsb = 14u, .width = 2u,
+      .name = "PDS_CLKO",
+      .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+      .note = "Public field mask 0x0000c000; behavior and legal encodings are unknown." },
+    { .register_offset = 0x0ad0u, .lsb = 0u, .width = 1u,
+      .name = "PDS_INV0_DSC",
+      .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+      .note = "Public field mask 0x00000001; DSC effect is unknown." },
+    { .register_offset = 0x0ad4u, .lsb = 0u, .width = 1u,
+      .name = "PDS_INV1_DSC",
+      .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+      .note = "Public field mask 0x00000001; DSC effect is unknown." },
+    { .register_offset = 0x0adcu, .lsb = 0u, .width = 1u,
+      .name = "PDS_INV3_DSC",
+      .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+      .note = "Public field mask 0x00000001; DSC effect is unknown." },
+    { .register_offset = 0x0ae0u, .lsb = 0u, .width = 1u,
+      .name = "PDS_INV_CSC_KICK",
+      .source = "BPI-M3-PVR-SGX aca2e4b: sgx544defs.h",
+      .note = "Public field mask 0x00000001; KICK effect is unknown." }
 };
 
 const struct sgx544_register_description *

@@ -61,6 +61,24 @@ workers `0x2f6c0` and `0x2ecc0`. The latter has computed-call references from
 from those references. The `glDrawElements` path proven above still reaches
 `0x5b400`, whose direct-call list excludes the writer.
 
+### `GetNumIndices` helper result reaches the candidate worker
+
+At ELF VA `0x1fd70`, `glDrawArrays` passes raw mode in `EAX` and requested
+count in `EDX` to the helper at `0x1c990`. The result is copied into `ECX`,
+then supplied as one argument to the computed dispatch at `0x1ff39`. In the
+candidate worker `0x1f6c0`, that value is later passed as the six-dword
+emitter's fourth argument at `0x1f7db`. The writer ORs that argument with
+`0x81c00000` and the mode-indexed selector dword when it builds word 0
+(`0x5c060..0x5c06f`). For this candidate path, the observed word is therefore
+`0x81c00000 | selector_bits[mode] | GetNumIndices(mode, count)`.
+
+The arithmetic selected for each raw mode is recorded in
+[GL-DRAW-COUNT.md](GL-DRAW-COUNT.md) and implemented in
+`sgx544_p5200_draw_count_helper()`. This closes one host-side data-flow link
+from the public draw inputs into word 0 of the candidate emitter. A host helper
+can reproduce this candidate word, but the output's hardware meaning, the
+command's hardware class, and runtime worker selection remain unknown.
+
 ### Newly traced input to word 4
 
 At ELF VA `0x5cca3`, the writer calls helper `0xcaa0` with the output slot,
@@ -94,6 +112,7 @@ different sizes; it does not establish the payload formats or GPU use.
 | Finding | Confidence | Validation and limit |
 |---|---|---|
 | `glDrawArrays` has a computed-call reference to worker `0x1f6c0`; that worker calls or tail-jumps to `0x5bea0` | High for the static references and instruction targets; runtime branch selection unverified | Re-read the hash-pinned ELF disassembly and ran `CallersDossier.java` / `FunctionDossier.java` in headless Ghidra. No device trace was collected. |
+| Candidate word 0 ORs the `GetNumIndices` result, mode selector bits and `0x81c00000` | High for the candidate worker path's data flow and writer instructions; runtime target selection remains unverified | Followed the result from `0x1fd74` through the computed call and worker `0x1f6c0` into writer arg 3, then checked the stores at `0x5c060..0x5c06f`. No VDM field meaning is assigned. |
 | `context+0x14e4` receives a row-relative offset from `rows[3]` | High for the helper formula and caller argument flow; hardware meaning of the packed result unknown | Checked the caller's argument stores and helper `0xcaa0` loads, bound check, subtract/add and output store in the same ELF; corroborated the helper's other row-table users. No address was compared with GPU memory. |
 | `context+0x14e8` comes from the dword at `+4` of a host object loaded through `*(*(context+0x1504)+0x134)` | High for the observed load chain and the paired `calloc` null paths (`0xdf8` at `0x5c989`, `0xeac` at `0x5ce8a`); the field's later writers and meaning are unknown | Followed register/stack data flow and checked `readelf -rW` relocations `0x5c989` and `0x5ce8a` to `calloc`. No semantic label is assigned to `+4`. |
 

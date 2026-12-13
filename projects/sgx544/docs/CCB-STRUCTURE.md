@@ -17,6 +17,25 @@ into this project; it supplies field names for the evidence-backed view. The
 header is from the BPI-M3 integration, so the P5200 disassembly is used as the
 independent cross-check for this target.
 
+An Amazon Fire SGX544 rev. 112 kernel module now supplies a third static
+cross-check. Its DWARF describes SGXMKIF_COMMAND as 0x20 bytes, with the same
+service address, cache-control, and six-data-word fields, and describes a
+PVRSRV_SGX_KERNEL_CCB containing 256 entries. The module identity and limits
+are recorded in [AMAZON-REV112-DWARF.pt-BR.md](AMAZON-REV112-DWARF.pt-BR.md).
+This confirms the software structure across the two observed integrations;
+it does not assign meanings to data words 2–7 or prove GPU consumption.
+
+The Onda V972 SGX544 rev. 115 kernel module adds an independent DWARF
+cross-check. Its `_SGXMKIF_COMMAND_`, 256-entry kernel ring, TA shared block,
+MMU context/heap, and shared-PB stub layouts match the Amazon rev. 112 module;
+its `_SGX_CCB_KICK_` layout and `_SGXMKIF_CMD_TYPE_` enum also match exactly.
+The Onda module's `SGXScheduleCCBCommand` independently shows a 32-byte slot
+stride, service-table lookup at the device-data `+0x60` region, and a
+submission-tail write at offset `0x8ac8`. Details, hashes and coordinate
+limits are in [ONDA-V972-REV115-DWARF.pt-BR.md](ONDA-V972-REV115-DWARF.pt-BR.md).
+This evidence confirms a software submission path, not firmware consumption
+or physical execution.
+
 ## Record layout
 
 | Byte offset | Word | Field name | Evidence and confidence |

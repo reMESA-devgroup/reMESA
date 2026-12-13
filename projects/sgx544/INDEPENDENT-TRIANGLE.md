@@ -33,7 +33,7 @@ via 0xc690. These stores are direct observations:
 
 | Word | Evidence | Observed write |
 |---|---|---|
-| 0 | 5c060–5c06f | 0x81c00000 OR selector-table bits OR stack argument 4 |
+| 0 | 5c060–5c06f | 0x81c00000 OR selector-table bits OR raw word0 operand; in the candidate `glDrawArrays` worker path the operand is the `GetNumIndices` helper output |
 | 1 | 5c080–5c083 | stack argument 5 masked with 0xfffffffc |
 | 2 | 5c086–5c099 | stack arguments/outputs ORed with 0x01000000 |
 | 3 | 5c09f | literal 0x003fffff |
@@ -42,6 +42,12 @@ via 0xc690. These stores are direct observations:
 
 The selector table at rodata VA 0x95680 has eight observed dwords
 [8,4,4,4,0,12,16,8]. Their primitive meanings have not been verified.
+Before the worker dispatch, `glDrawArrays` also calls a separate `GetNumIndices`
+helper with the raw mode and count. In the candidate worker path, its result
+is ORed into word 0 with the mode selector bits and `0x81c00000`; the word's
+hardware meaning remains unknown.
+The exact numeric transforms are documented in
+[GL-DRAW-COUNT.md](docs/GL-DRAW-COUNT.md).
 Word 1's producer is the byte at object offset +0x2e7, masked with 0x7f
 before being passed. It is not identified as an index address. A fresh
 headless Ghidra cross-reference and the helper body show that +0x14e4 receives
@@ -50,8 +56,10 @@ meaning of +0x14e8 and the resulting packed words remains unknown. The
 generator therefore takes raw caller values and preserves their unknown
 meaning. It reproduces only operations visible in this call path. It does not
 generate a complete VDM stream or connect this fragment to the example
-indices. See [DRAW-PATH.md](docs/DRAW-PATH.md) for the call chain and helper
-evidence.
+indices. For the candidate `glDrawArrays` worker, derive the raw word-0
+candidate with `sgx544-inspect p5200-gl-drawarrays-word0 MODE COUNT`. That is
+still one word, not a VDM submission. See [DRAW-PATH.md](docs/DRAW-PATH.md) and
+[GL-DRAW-COUNT.md](docs/GL-DRAW-COUNT.md) for evidence.
 
 ## Why this is not yet a triangle
 

@@ -58,10 +58,8 @@ submitted work during this analysis.
   loadable ELF segment covers that section.
 - `i686-linux-gnu-objdump -d` independently confirms the allocation arguments,
   constants, copy calls, and diagnostic-path labels.
-- A read-only Ghidra 12.1.4 project under
-  `SGX544-Init-Analysis` confirms the same
-  instruction flow. It is a new project and did not modify the original
-  Ghidra projects.
+- A separate read-only Ghidra 12.1.4 project confirms the same instruction
+  flow. It did not modify the original Ghidra projects.
 - `python3 tools/firmware_map.py <path-to-libsrv_init.so>` checks the source
   ELF hash and each discovered range hash, then emits the annotated entries
   in the `use_programs` array of `FIRMWARE-MAP.json`.

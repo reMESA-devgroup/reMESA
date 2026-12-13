@@ -9,21 +9,21 @@ import struct
 SELECTOR_BITS = (8, 4, 4, 4, 0, 12, 16, 8)
 
 
-def packet(selector, context_19c, field_2e7, word2_a, word2_b,
-           address_14e4, extra_98, address_14e8, extra_9c):
-    values = (selector, context_19c, field_2e7, word2_a, word2_b,
-              address_14e4, extra_98, address_14e8, extra_9c)
+def packet(selector_index, word0_or_value, raw_field_2e7, word2_raw_a,
+           word2_raw_b, raw_value_14e4, raw_or_98, raw_value_14e8, raw_or_9c):
+    values = (selector_index, word0_or_value, raw_field_2e7, word2_raw_a,
+              word2_raw_b, raw_value_14e4, raw_or_98, raw_value_14e8, raw_or_9c)
     if any(type(v) is not int or not 0 <= v <= 0xffffffff for v in values):
         raise ValueError("all inputs must be unsigned 32-bit integers")
-    if selector >= len(SELECTOR_BITS):
+    if selector_index >= len(SELECTOR_BITS):
         raise ValueError("selector outside observed eight-entry table")
     return (
-        0x81c00000 | SELECTOR_BITS[selector] | context_19c,
-        field_2e7 & 0xfffffffc,
-        word2_a | word2_b | 0x01000000,
+        0x81c00000 | SELECTOR_BITS[selector_index] | word0_or_value,
+        raw_field_2e7 & 0xfffffffc,
+        word2_raw_a | word2_raw_b | 0x01000000,
         0x003fffff,
-        (address_14e4 >> 4) | extra_98,
-        (address_14e8 >> 4) | extra_9c,
+        (raw_value_14e4 >> 4) | raw_or_98,
+        (raw_value_14e8 >> 4) | raw_or_9c,
     )
 
 

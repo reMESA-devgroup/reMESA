@@ -1,9 +1,8 @@
 # P5200 texture-state constant helpers
 
-The P5200 `libusc` exports two useful texture-state helpers. One splits a
-constant offset into raw fields; the other fills an 18-word table. We can
-reproduce both operations on the host. We still don't know how the GPU
-interprets those fields.
+This note records two exported helpers from the Samsung P5200 `libusc` binary.
+It documents their compiler-side byte behavior; it does not decode a USSE2
+texture instruction, a PDS program, or the SGX544 texture descriptor.
 
 ## Provenance and method
 
@@ -11,7 +10,7 @@ interprets those fields.
 |---|---|
 | Input | `libusc.so.1.12.2701748`, SHA-256 `7b589130c73fe29fb7b5aa1869103be774130f31d268231976e165d3dc0de82b` |
 | Format | ELF32 i386, little-endian |
-| Ghidra | 12.1.4 headless, fresh project `SGX544-USSE2`; image base `0x10000` |
+| Ghidra | 12.1.4 headless, separate fresh project; image base `0x10000` |
 | Exports | `readelf -Ws` gives ELF VAs/sizes; `ProgramMapDossier.java` confirms the `+0x10000` Ghidra mapping and exact function boundaries |
 | Independent check | `i686-linux-gnu-objdump -d -M intel` over both routines agrees with the decompiler's stores, divides, comparisons, and branches |
 | Caller search | `CallersDossier.java` finds no in-library call references to the unpack helper. Its external caller and runtime use are unknown. |
@@ -97,3 +96,9 @@ do not validate a GPU texture fetch.
 Still unknown: the external caller, semantic names for the four raw outputs,
 the texture/sampler descriptor layout, texture formats and swizzles, and how
 these helpers relate to PDS dispatch or USSE2 sampling instructions.
+
+The separate Onda V972 rev. 115 / DDK 1.10 `libusc` build exports helpers with
+the same names but a different offset divisor and a 17-word texture-parameter
+initializer. The project implements those observations under separate
+`sgx544_onda_v972_*` APIs. See the [Onda cross-revision and userspace note](ONDA-V972-REV115-DWARF.pt-BR.md);
+the P5200 behavior above remains tied to its hash-pinned DDK 1.12 binary.

@@ -1,10 +1,5 @@
 # Names retained in the P5200 `libusc` binary
 
-The P5200 libraries were stripped, but one of them kept a useful clue:
-`libusc` still passes internal assembler names to `__assert2`. There are six
-distinct names across seven calls. We can use those names to follow the
-compiler without treating them as ELF symbols.
-
 ## What remains, and what was stripped
 
 Input: P5200 `libusc.so.1.12.2701748`, ELF32 i386, SHA-256

@@ -1,27 +1,31 @@
-# SGX544-reMESA
+# SGX544 open driver research
 
-*Making a 2012 PowerVR potato earn its pixels again 🥹*
+**Status: early reverse-engineering workbench. This is not yet a graphics driver.**
 
-I'm working toward an independent Linux and Mesa driver for the PowerVR
-SGX544. The target here is the Samsung GT-P5200 (SGX544_115), with Android DDK
-1.12.2701748 as the reference. Thanks to Incogninto for sharing the Android
-PowerVR binaries used in the research. The binaries are not in this repo.
+This project studies the PowerVR SGX544 used in devices such as the Samsung
+GT-P5200. It turns specific observations from the shipped driver into small,
+reviewable tools and documents how each observation was checked. The goal is
+to build an independent Linux and Mesa driver over time.
 
 [Leia em português](docs/README.pt-BR.md).
 
-## What changed in r235
+## What works today
 
-The P5200 libraries are stripped, but `libusc` still has seven calls to
-`__assert2`. Their diagnostic strings give us six names from the internal
-assembler. The table in [Names retained in libusc](docs/LIBUSC-RETAINED-NAMES.md)
-shows where each name came from. We didn't recover a symbol table or the missing
-debug file.
+- A small C library reads selected SGX544-related data structures and preserves
+  unknown words instead of guessing what they mean.
+- Experimental tools reproduce a few observed USSE and PDS data-building
+  operations. They do **not** decode the complete shader instruction sets.
+- A texture-state helper reproduces two raw `libusc` operations: constant-offset
+  decomposition and an 18-word defaults initializer. Their field meanings and
+  hardware sampling behavior are not known.
+- A partial six-word draw-command fragment can be inspected and written when
+  its raw input fields are supplied. It has not been submitted to the GPU.
+- Host-side tests check these parsers and transformations using known test
+  inputs.
+- Ghidra scripts help collect function, caller, and instruction evidence.
 
-The workbench now has more pieces of USSE2 and PDS: raw vector operand selectors,
-a fragment word emitter, PDS setup helpers, and two texture-state routines. When
-we know where bits go but not what the GPU calls the field, the notes keep the
-raw name. The original six-dword VDM fragment is still useful, but it hasn't
-been submitted to the GPU. No, the potato isn't drawing triangles on its own yet.
+The code is useful for reviewing and extending the reverse engineering. It does
+not currently render a triangle or accelerate graphics.
 
 ## Build and run the host checks
 
@@ -50,10 +54,18 @@ For the current first-triangle status and the exact gaps, see
 
 ## Where to start reading
 
+- [Cross-revision DWARF evidence](docs/SGX544-DWARF-COMPARISON.md): what the
+  Amazon and Onda kernel modules establish, and what they cannot tell us
+  about the stripped compiler libraries.
+
 - [Architecture overview](docs/SGX544-ARCHITECTURE.md): what is known about the
   hardware and the observed P5200 driver path.
 - [Evidence coverage](docs/COVERAGE.md): implemented, partial, and unknown
   areas at a glance.
+- [Release notes r243](docs/RELEASE-NOTES-R243.md): this snapshot's new
+  cross-revision findings, parsers and host validation limits.
+- [Release notes r244](docs/RELEASE-NOTES-R244.md): USP envelope and type-1
+  parser progress, with remaining record types kept explicit.
 - [USSE2 and PDS status](docs/USSE2-PDS-STATUS.md): confirmed shader-related
   fields and the limits of the current findings.
 - [Raw fragment code generation](docs/USSE-FRAGMENT-CODEGEN.md): one
@@ -66,6 +78,11 @@ For the current first-triangle status and the exact gaps, see
 - [USSE vector operand fields](docs/USSE-VECTOR-OPERAND-FIELDS.md): a shared
   raw type-selector subset and two extension-word placements, with no bank
   names assigned.
+- [UniFlex input descriptors](docs/UNIFLEX-INPUT-DESCRIPTORS.md): 142 compiler
+  input descriptors compare identically across Onda and P5200 userspace; these
+  are not SGX544 hardware opcodes.
+- [USP compiler container](docs/USP-FORMAT.md): the canonical envelope,
+  type-1 arrays and later record boundaries, with payload semantics left opaque.
 - [P5200 USE payloads](docs/UKERNEL-PAYLOADS.md) and
   [PDS initialization payloads](docs/PDS-INIT-PAYLOADS.md): fourteen embedded
   firmware program ranges confirmed from the hash-pinned initialization
@@ -80,17 +97,30 @@ For the current first-triangle status and the exact gaps, see
 - [Draw path](docs/DRAW-PATH.md): the observed route from a GLES draw call
   toward command submission, including the unresolved link.
 - [CCB structure](docs/CCB-STRUCTURE.md): public SGX544 field names for the
-  first two CCB words, cross-checked against the P5200 kernel writer.
+  first two CCB words, cross-checked against the P5200 kernel writer and
+  Amazon SGX544 rev. 112 DWARF.
+- [Amazon SGX544 rev. 112 DWARF](docs/AMAZON-REV112-DWARF.pt-BR.md): recovered
+  kernel symbols and CCB, TA, MMU, heap, and Parameter Buffer layouts, with
+  strict revision and provenance limits. The vendor binary is not included.
+- [Onda V972 SGX544 rev. 115 DWARF](docs/ONDA-V972-REV115-DWARF.pt-BR.md): a
+  cross-revision check of the Services kick ABI and command-class enum, plus
+  the static kernel submission path. Onda userspace libraries lack DWARF;
+  they remain useful only for stripped-binary comparison.
 - [Register notes](docs/SGX544-REGISTER-MAP.md): observed P5200 writes are kept
   separate from public register candidates for other SGX544 integrations.
+- [PDS register candidates](docs/PDS-REGISTER-CANDIDATES.md): public
+  SGX544 clock-gate and invalidation fields, with provenance, limits, and a
+  hash-gated extraction tool.
+- [P5200 heap map](docs/P5200-HEAP-MAP.md): all 13 static heap records,
+  including TA, tiling, Parameter Memory, SyncInfo, USE and PDS ranges, with
+  public ABI field cross-references and a DDK configuration comparison.
+- [P5200 PB grow/shrink path](docs/PB-GROW-SHRINK.md): static helper behavior
+  and the direct-kick argument gate that prevents claiming PB growth on the
+  normal observed call path.
+- [P5200 draw-count helper](docs/GL-DRAW-COUNT.md): per-mode arithmetic and
+  candidate word-0 construction on one `glDrawArrays` worker path.
 - [Evidence manifest](docs/EVIDENCE-MANIFEST.json): source hashes, addresses,
   code links, and limits for recorded claims.
-
-## Earlier work
-
-The [r213 notes](docs/RELEASE-NOTES-R213.md) describe the first VDM fragment.
-See the [compiler findings](docs/FINDINGS.md), [target test plan](docs/HARDWARE_TESTING.md)
-and [SGX544 provenance](docs/PROVENANCE.md) for the earlier research and its limits.
 
 ## Evidence and licensing
 

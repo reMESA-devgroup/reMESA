@@ -1,11 +1,11 @@
 {
-  "selector": 4,
-  "context_19c": 3,
-  "field_2e7": 4099,
-  "word2_a": 0,
-  "word2_b": 0,
-  "address_14e4": 8192,
-  "extra_98": 0,
-  "address_14e8": 48,
-  "extra_9c": 0
+  "selector_index": 4,
+  "word0_or_value": 3,
+  "raw_field_2e7": 4099,
+  "word2_raw_a": 0,
+  "word2_raw_b": 0,
+  "raw_value_14e4": 8192,
+  "raw_or_98": 0,
+  "raw_value_14e8": 48,
+  "raw_or_9c": 0
 }

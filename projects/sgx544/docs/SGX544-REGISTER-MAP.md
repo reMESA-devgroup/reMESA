@@ -17,6 +17,8 @@ The public [SGX544MP register table](https://linux-sunxi.org/SGX544MP/Registers)
 
 The public values differ from the P5200 offsets by `0x8000`. This can reflect a device-integration or mapping-base difference, but the available evidence does not prove that explanation. The SGX544MP/A83T candidates are represented in code through `sgx544_public_register_candidates()` and `sgx544_public_bitfield_candidates()` with a distinct `PUBLIC_REFERENCE` evidence label. They are not returned by the P5200 observed-register function and must not be used as P5200 programming values.
 
+The pinned SGX544-specific `sgx544defs.h` adds public candidates for the PDS clock-gate fields and `PDS_INV0/1/3` plus `PDS_INV_CSC`. Their names, offsets and bit positions are documented separately in [PDS-REGISTER-CANDIDATES.md](PDS-REGISTER-CANDIDATES.md); no P5200 write sequence or hardware effect is inferred.
+
 ## Unresolved map questions
 
 - Whether P5200's `devinfo+0x14` MMIO base is already offset relative to the SGX core window.

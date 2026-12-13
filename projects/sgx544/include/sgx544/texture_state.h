@@ -9,6 +9,7 @@ extern "C" {
 #endif
 
 #define SGX544_TEXTURE_PARAMETER_WORD_COUNT 18u
+#define SGX544_ONDA_V972_TEXTURE_PARAMETER_WORD_COUNT 17u
 
 /* Raw outputs of PVRUniFlexUnpackTextureStateConstantOffset. The original
  * helper conditionally leaves raw_selector/raw_auxiliary untouched; callers
@@ -28,9 +29,21 @@ enum sgx544_status sgx544_texture_state_offset_unpack(
     uint32_t raw_parameter, uint32_t raw_offset,
     struct sgx544_texture_state_offset_fields *out);
 
+/* Separately reproduces the Onda V972 SGX544 rev. 115 DDK 1.10 libusc
+ * export. Its divisor and raw class boundaries differ from the P5200 DDK
+ * 1.12 helper above; see docs/ONDA-V972-REV115-DWARF.pt-BR.md. */
+enum sgx544_status sgx544_onda_v972_texture_state_offset_unpack(
+    uint32_t raw_parameter, uint32_t raw_offset,
+    struct sgx544_texture_state_offset_fields *out);
+
 /* Initializes the 18 raw dwords written by PVRUniFlexInitTextureParameters.
  * Words beyond this prefix are left untouched. */
 enum sgx544_status sgx544_texture_parameters_init(
+    uint32_t *words, size_t word_count);
+
+/* Writes only the 17 dwords observed in the Onda V972 DDK 1.10 export.
+ * A following dword is not written by that function. */
+enum sgx544_status sgx544_onda_v972_texture_parameters_init(
     uint32_t *words, size_t word_count);
 
 #ifdef __cplusplus
