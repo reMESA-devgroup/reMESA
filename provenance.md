@@ -291,6 +291,8 @@ This research artifact records offline analysis of PDS instructions for the SGX5
 
 reMESA has used extensive LLM assistance for source archaeology, searching and comparing code, documentation, implementation and debugging. Human maintainers remain accountable for submissions and claims.
 
+Gama estimates that about 65% of reMESA's code is still AI-generated, and that share is decreasing. This is not an independently audited figure.
+
 This document does **not** assert that model training data can be reconstructed or that generated code is necessarily free of proprietary influence. In particular, the use of vendor-decoder output must be accounted for in any source-to-implementation audit.
 
 The project records the following provenance attributes for significant components where source-session records survive:
