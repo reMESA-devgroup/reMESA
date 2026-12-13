@@ -4,15 +4,12 @@
 
 # reMESA
 
-An independent, experimental Linux graphics driver for **Intel GMA 500 (Poulsbo / PowerVR SGX535)**. Built on a Galaxy Tab S7. **Made in Brazil. 🇧🇷**
+An independent, Linux graphics driver for **Intel GMA 500 (Poulsbo / PowerVR SGX535) and SGX544MP2**. Built on a Galaxy Tab S7. **Made in Brazil 🇧🇷**
 
-**reMESA's Gallium video driver is experimental and is not part of upstream Mesa.**
+**reMESA's Gallium video driver is not part of upstream Mesa**
 
 [Releases](https://github.com/reMESA-devgroup/reMESA/releases) · [Documentation](docs/README.md) · [reMESA MSVDX provenance](docs/msvdx-provenance.md) · [Discussions](https://github.com/reMESA-devgroup/reMESA/discussions) · [Development updates](https://github.com/reMESA-devgroup/reMESA/issues/10)
 
-## Help test reMESA
-
-**Have a Dell Mini 12, Sony VAIO P, or another GMA 500 machine? I'm looking for testers.** Tell me your model, Linux distribution, kernel version, and GPU PCI ID in [GitHub Discussions](https://github.com/reMESA-devgroup/reMESA/discussions). See [what to include in a test report](docs/README.md#report-a-test).
 
 ## What actually worked on SGX535
 
@@ -51,14 +48,11 @@ The archived panel demo used CPU/Xorg presentation. [Direct SGX scanout is not y
 
 <p align="center"><em>Mini 12 with two displays · es2gears on reMESA Desktop</em></p>
 
-## Installation
-
-Packaged builds, supported configurations, and rollback instructions will be listed in [GitHub Releases](https://github.com/reMESA-devgroup/reMESA/releases) when ready ( It will probably be in the APT, but not the remesa apt ). For now, testing is coordinated case by case. Keep your normal boot entry available and don't install an experimental kernel module on an unverified kernel.
-
 ## Contribute
 
-Start with the [documentation index](docs/README.md) or [open an issue](https://github.com/reMESA-devgroup/reMESA/issues). [SGX544](projects/sgx544/README.md) is a separate research effort, not another supported target.
+Start with the [documentation index](docs/README.md) or [open an issue](https://github.com/reMESA-devgroup/reMESA/issues). [SGX544](projects/sgx544/README.md) If you have an SGX544MP2 or a regular monitor, check out this repository!  
 
 <img src="assets/pipocahello.gif" width="76" alt="Pipoca says hello">
 
-**Poulsbo isn't dead.**
+bye!
+
