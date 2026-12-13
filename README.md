@@ -50,7 +50,7 @@ The archived panel demo used CPU/Xorg presentation. [Direct SGX scanout is not y
 
 ## Contribute
 
-Start with the [documentation index](docs/README.md) or [open an issue](https://github.com/reMESA-devgroup/reMESA/issues). [SGX544](projects/sgx544/README.md) If you have an SGX544MP2 or a regular monitor, check out this repository!  
+Start with the [documentation index](docs/README.md) or [open an issue](https://github.com/reMESA-devgroup/reMESA/issues). [SGX544](projects/sgx544/README.md) If you have an SGX544MP2 or a SGX544, check out this repository!  
 
 <img src="assets/pipocahello.gif" width="76" alt="Pipoca says hello">
 
