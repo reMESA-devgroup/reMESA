@@ -25,7 +25,13 @@ test_ccb_records(void)
 {
     uint8_t input[SGX544_CCB_RECORD_BYTES * 2u] = {0};
     struct sgx544_ccb_record records[2];
+    struct sgx544_ccb_command_view command;
     size_t count = 99;
+
+    assert(SGX544_CCB_CACHE_INVALIDATE_BIF_PAGE_TABLE == 0x1u);
+    assert(SGX544_CCB_CACHE_INVALIDATE_BIF_PAGE_DIRECTORY == 0x2u);
+    assert(SGX544_CCB_CACHE_INVALIDATE_BIF_SEGMENT_LIST == 0x4u);
+    assert(SGX544_CCB_CACHE_INVALIDATE_DATA == 0x8u);
 
     sgx544_write_le32(input, UINT32_C(0x11223344));
     sgx544_write_le32(input + 7u * 4u, UINT32_C(0xabcdef01));
@@ -37,6 +43,19 @@ test_ccb_records(void)
     assert(records[0].words[0] == UINT32_C(0x11223344));
     assert(records[0].words[7] == UINT32_C(0xabcdef01));
     assert(records[1].words[0] == UINT32_C(0x55667788));
+    for (size_t i = 1; i < SGX544_CCB_WORD_COUNT; ++i)
+        sgx544_write_le32(input + i * 4u, (uint32_t)(0x101u + i));
+    assert(sgx544_parse_ccb_records(input, SGX544_CCB_RECORD_BYTES,
+                                    records, 2, &count) == SGX544_OK);
+    assert(sgx544_ccb_record_view(&records[0], &command) == SGX544_OK);
+    assert(command.service_address == UINT32_C(0x11223344));
+    assert(command.cache_control == UINT32_C(0x102));
+    assert(command.data[0] == UINT32_C(0x103));
+    assert(command.data[5] == UINT32_C(0x108));
+    assert(records[0].words[0] == UINT32_C(0x11223344));
+    assert(records[0].words[7] == UINT32_C(0x108));
+    assert(sgx544_ccb_record_view(NULL, &command) == SGX544_INVALID_ARGUMENT);
+    assert(sgx544_ccb_record_view(&records[0], NULL) == SGX544_INVALID_ARGUMENT);
     assert(sgx544_parse_ccb_records(input, sizeof(input) - 1u, records, 2,
                                     &count) == SGX544_TRUNCATED);
     assert(sgx544_parse_ccb_records(input, sizeof(input), records, 1,

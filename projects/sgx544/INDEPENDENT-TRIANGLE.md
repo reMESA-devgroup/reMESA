@@ -21,7 +21,7 @@ It does not contain shader code, VDM state setup, PDS programs, parameter data,
 actual index or vertex buffers, a kernel submit request, or a completion fence.
 Its values do not point at allocated device memory. Do not submit this packet.
 
-## One observed VDM fragment
+## One observed draw-command fragment (VDM candidate)
 
 Source is the P5200 GLESv2 ELF32 i386 library with SHA-256
 2d8c70a0e4432f2b9dddc85fe8ae38a0f2421621fa60064ca7e57aa73ef8f91c.
@@ -37,17 +37,21 @@ via 0xc690. These stores are direct observations:
 | 1 | 5c080–5c083 | stack argument 5 masked with 0xfffffffc |
 | 2 | 5c086–5c099 | stack arguments/outputs ORed with 0x01000000 |
 | 3 | 5c09f | literal 0x003fffff |
-| 4 | 5c0a5–5c0c8 | value at context +0x14e4 shifted right four, OR stack output |
+| 4 | 5c0a5–5c0c8 | row-relative offset at context +0x14e4 shifted right four, OR stack output |
 | 5 | 5c0a5–5c0c8 | value at context +0x14e8 shifted right four, OR stack output |
 
 The selector table at rodata VA 0x95680 has eight observed dwords
 [8,4,4,4,0,12,16,8]. Their primitive meanings have not been verified.
 Word 1's producer is the byte at object offset +0x2e7, masked with 0x7f
-before being passed. It is not identified as an index address. The +0x14e4
-and +0x14e8 values and the output words have not been traced to GPU allocations.
-The generator therefore takes raw caller values and preserves their unknown
+before being passed. It is not identified as an index address. A fresh
+headless Ghidra cross-reference and the helper body show that +0x14e4 receives
+a row-relative queue offset from `rows[3]`, not a GPU virtual address. The
+meaning of +0x14e8 and the resulting packed words remains unknown. The
+generator therefore takes raw caller values and preserves their unknown
 meaning. It reproduces only operations visible in this call path. It does not
-generate a complete VDM stream or connect this fragment to the example indices.
+generate a complete VDM stream or connect this fragment to the example
+indices. See [DRAW-PATH.md](docs/DRAW-PATH.md) for the call chain and helper
+evidence.
 
 ## Why this is not yet a triangle
 
@@ -65,12 +69,30 @@ triangle requires all of these before any submission can be valid:
 6. A controlled hardware observation that distinguishes the drawn triangle
    from a clear-only result.
 
+One part of item 3 is now traced statically in the P5200 driver: the vertex
+setup allocates a secondary upload block, stores its descriptor at `stage+0x190`,
+and places its packed GPU address in dword 13 of the auxiliary-emitter input.
+The emitter output is mapped, its base/offset are written into the user command
+ring, and `DoKickTA` publishes ring metadata in the kick payload. The CCB
+receives sync metadata, but the analysis has not shown that firmware fetches
+the ring contents or executes this block. The path therefore does not
+establish shader dispatch or make a triangle ready for submission. See
+[PDS-SECONDARY-ATTRIBUTES.md](docs/PDS-SECONDARY-ATTRIBUTES.md).
+
 The current PHAS, VMAD field and vector mask tools decode selected instruction
 fields. They do not assemble either shader. The separate clear-clip example
 shows three PDS/USE address relocations. It is initialization code for a
 workaround, not a draw PDS program. The public GT-P5200 firmware blobs reveal
 part of initialization and the kernel CCB path. They do not supply the missing
 native driver.
+
+Round 230 confirmed two USE-program byte ranges embedded in the P5200
+`libsrv_init` library and copied to device-memory allocations. Their loader
+labels and hashes are documented in
+[UKERNEL-PAYLOADS.md](docs/UKERNEL-PAYLOADS.md). The instruction encoding,
+startup path, command-ring consumer and physical execution are still unknown;
+finding the payloads does not complete shader dispatch or make a triangle
+submittable.
 
 The file tests/device/triangle.c draws through whatever EGL driver is
 already installed. It is a device/driver reference test only. It does not

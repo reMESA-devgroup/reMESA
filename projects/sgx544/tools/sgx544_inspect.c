@@ -2,6 +2,7 @@
 #include "sgx544/registers.h"
 #include "sgx544/stream.h"
 #include "sgx544/phas.h"
+#include "sgx544/pds_aux.h"
 
 #include <errno.h>
 #include <inttypes.h>
@@ -50,8 +51,9 @@ main(int argc, char **argv)
 
     if (argc != 3) {
         fprintf(stderr,
-                "usage: %s {phas-asm|phas-dis|program-bytes|ccb-records|kick-lists|staging} FILE\n"
-                "program-bytes emits byte-preserving .byte directives; it does not decode ISA.\n",
+                "usage: %s {phas-asm|phas-dis|pds-aux|program-bytes|ccb-records|kick-lists|staging} FILE\n"
+                "program-bytes emits byte-preserving .byte directives; it does not decode ISA.\n"
+                "pds-aux reads 16 raw little-endian descriptor dwords and reports one observed emitter subset.\n",
                 argv[0]);
         return 2;
     }
@@ -72,7 +74,59 @@ main(int argc, char **argv)
                 strerror(errno));
         return 2;
     }
-    if (strcmp(argv[1], "program-bytes") == 0) {
+    if (strcmp(argv[1], "pds-aux") == 0) {
+        struct sgx544_pds_aux_descriptor descriptor;
+        struct sgx544_pds_aux_result result;
+        _Alignas(16) uint8_t generated[512];
+        if (size != SGX544_PDS_AUX_DESCRIPTOR_WORDS * 4u) {
+            status = size < SGX544_PDS_AUX_DESCRIPTOR_WORDS * 4u
+                         ? SGX544_TRUNCATED : SGX544_INVALID_LAYOUT;
+        } else {
+            for (size_t i = 0; i < SGX544_PDS_AUX_DESCRIPTOR_WORDS; ++i)
+                descriptor.words[i] = sgx544_read_le32(data + i * 4u);
+            memset(generated, 0xa5, sizeof(generated));
+            status = sgx544_pds_aux_emit(&descriptor, generated,
+                                         sizeof(generated), &result);
+            if (status == SGX544_OK) {
+                printf("data-span-dwords=%" PRIu32
+                       " code-offset=0x%zx total-bytes=0x%zx\n",
+                       result.data_span_dwords, result.code_offset_bytes,
+                       result.total_bytes);
+                for (size_t i = 0; i < result.data_write_count; ++i) {
+                    printf("data-write offset=0x%04x word=0x%08" PRIx32 "\n",
+                           result.data_writes[i].dword_offset * 4u,
+                           result.data_writes[i].value);
+                }
+                for (size_t i = 0; i < result.code_word_count; ++i) {
+                    struct sgx544_pds_aux_pattern_fields fields;
+                    uint32_t word = result.code_words[i];
+                    status = sgx544_pds_aux_decode_pattern(word, &fields);
+                    if (status != SGX544_OK)
+                        break;
+                    printf("code[%zu] offset=0x%04zx word=0x%08" PRIx32,
+                           i, result.code_offset_bytes + i * 4u, word);
+                    switch (fields.pattern) {
+                    case SGX544_PDS_AUX_PATTERN_7018113:
+                        printf(" pattern=0x7018113 slot=%u\n", fields.slot_a);
+                        break;
+                    case SGX544_PDS_AUX_PATTERN_7600BB3:
+                        printf(" pattern=0x7600bb3 slot=%u\n", fields.slot_a);
+                        break;
+                    case SGX544_PDS_AUX_PATTERN_7800006:
+                        printf(" pattern=0x7800006 slot=%u\n", fields.slot_a);
+                        break;
+                    case SGX544_PDS_AUX_PATTERN_7000105:
+                        printf(" pattern=0x7000105 slot-a=%u slot-b=%u\n",
+                               fields.slot_a, fields.slot_b);
+                        break;
+                    case SGX544_PDS_AUX_PATTERN_TERMINATOR:
+                        printf(" pattern=terminator-literal\n");
+                        break;
+                    }
+                }
+            }
+        }
+    } else if (strcmp(argv[1], "program-bytes") == 0) {
         status = sgx544_disassemble_bytes(data, size, stdout);
     } else if (strcmp(argv[1], "ccb-records") == 0) {
         struct sgx544_ccb_record records[SGX544_CCB_RING_CAPACITY_OBSERVED];

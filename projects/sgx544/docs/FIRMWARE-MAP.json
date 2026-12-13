@@ -1,0 +1,324 @@
+{
+  "source": "e1ec4288c01520aca8d590339220b5b33f8f1f4ddd57b517dd35e52a192e6c78",
+  "use_programs": [
+    {
+      "call": "0x19e3",
+      "va": "0x8aa0",
+      "size": 96280,
+      "loader": "SetupuKernel",
+      "loader_label": "SGX ukernel",
+      "program_class": "USE program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x8aa0",
+      "sha256": "131d909f4f0360e44fcc68f7065214618c7b600dce28bd3c352211c2a29fea35",
+      "section": ".rodata",
+      "isa": "unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x1c05",
+      "va": "0x57a0",
+      "size": 11648,
+      "loader": "LoadSlaveuKernel",
+      "loader_label": "slave uKernel",
+      "program_class": "USE program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x57a0",
+      "sha256": "51ec922c46c574ccb3c1045c5f59abbcf564816d35f283bac3fc10b1668b59cd",
+      "section": ".rodata",
+      "isa": "unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x20ee",
+      "va": "0x8580",
+      "size": 288,
+      "loader": "LoadCtxSwitchStateTermProgram",
+      "loader_label": "context-switch state termination USE program",
+      "program_class": "USE program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x8580",
+      "sha256": "8003f8f7096609935d8338f3fb89e2466ef708ba0b95e9ee2f54f1899b4c17bb",
+      "section": ".rodata",
+      "isa": "unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x23f8",
+      "va": "0x86c0",
+      "size": 120,
+      "loader": "LoadTAStateRestoreProgram",
+      "loader_label": "TA state restore USE program",
+      "program_class": "USE program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x86c0",
+      "sha256": "6385c999ebdd1ec8892d35a4e45e0eef64abf67cb2f9f05497907d3fc1448ad3",
+      "section": ".rodata",
+      "isa": "unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x264d",
+      "va": "0x876c",
+      "size": 16,
+      "loader": "LoadSARestoreProgram",
+      "loader_label": "secondary-attribute restore USE program",
+      "program_class": "USE program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x876c",
+      "sha256": "74c3e748098b2bb8929d17726a235565ab9d36ace0bd4897604ecc6e1847cece",
+      "section": ".rodata",
+      "isa": "unknown",
+      "execution": "not observed"
+    }
+  ],
+  "pds_programs": [
+    {
+      "call": "0x1d5c",
+      "va": "0x8520",
+      "size": 68,
+      "loader": "LoadSlaveuKernel",
+      "loader_label": "slave uKernel PDS program",
+      "program_class": "PDS program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x8520",
+      "sha256": "77acd1768b09792b9198a2866695f6b14dccd9726c2f4f7fc461467ab0e7cdd3",
+      "section": ".rodata",
+      "isa": "PDS semantics unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x1e2e",
+      "va": "0x8a1c",
+      "size": 24,
+      "loader": "LoaduKernelPDSInitPrograms",
+      "loader_label": "PDS primary program 1 for uKernel initialization",
+      "program_class": "PDS program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x8a1c",
+      "sha256": "ebfd69d1e85cc37ee36f433ae35a4c6bf9543b1c87f57706f0d87972336085e8",
+      "section": ".rodata",
+      "isa": "PDS semantics unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x1efc",
+      "va": "0x8a40",
+      "size": 56,
+      "loader": "LoaduKernelPDSInitPrograms",
+      "loader_label": "PDS secondary program for uKernel initialization",
+      "program_class": "PDS program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x8a40",
+      "sha256": "10f343868ab82067533b99c1aaa1a28c5aedb20ac92107e5249587a85db12b05",
+      "section": ".rodata",
+      "isa": "PDS semantics unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x1fd5",
+      "va": "0x8a78",
+      "size": 24,
+      "loader": "LoaduKernelPDSInitPrograms",
+      "loader_label": "PDS primary program 2 for uKernel initialization",
+      "program_class": "PDS program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x8a78",
+      "sha256": "ebfd69d1e85cc37ee36f433ae35a4c6bf9543b1c87f57706f0d87972336085e8",
+      "section": ".rodata",
+      "isa": "PDS semantics unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x2274",
+      "va": "0x86a0",
+      "size": 24,
+      "loader": "LoadCtxSwitchStateTermProgram",
+      "loader_label": "context-switch state termination PDS program",
+      "program_class": "PDS program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x86a0",
+      "sha256": "ebfd69d1e85cc37ee36f433ae35a4c6bf9543b1c87f57706f0d87972336085e8",
+      "section": ".rodata",
+      "isa": "PDS semantics unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x24b7",
+      "va": "0x8740",
+      "size": 44,
+      "loader": "LoadTAStateRestoreProgram",
+      "loader_label": "TA state restore PDS program",
+      "program_class": "PDS program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x8740",
+      "sha256": "238df0bd77145b2afd781dff4120183b76a973fb844484b948b92bf7fbfdac26",
+      "section": ".rodata",
+      "isa": "PDS semantics unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x270c",
+      "va": "0x8780",
+      "size": 172,
+      "loader": "LoadSARestoreProgram",
+      "loader_label": "secondary-attribute restore PDS program",
+      "program_class": "PDS program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x8780",
+      "sha256": "470ccf898fc34ee892826d73535dc45f16c836539897fec44344db1153260c8f",
+      "section": ".rodata",
+      "isa": "PDS semantics unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x286d",
+      "va": "0x8840",
+      "size": 308,
+      "loader": "LoaduKernelPrograms",
+      "loader_label": "EDM other-events PDS program",
+      "program_class": "PDS program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x8840",
+      "sha256": "3a8720a1970ee4ddb63229ebbac3c88d4e7fa4da125d8b94482bf00255c46bf5",
+      "section": ".rodata",
+      "isa": "PDS semantics unknown",
+      "execution": "not observed"
+    },
+    {
+      "call": "0x2b56",
+      "va": "0x8980",
+      "size": 156,
+      "loader": "LoaduKernelPrograms",
+      "loader_label": "uKernel loopback-events PDS program",
+      "program_class": "PDS program (loader diagnostic)",
+      "confidence": "confirmed static copy and loader association",
+      "file": "0x8980",
+      "sha256": "2f06cacbe960d5fffb2dac8abed3e862d498c936c0559ecbcef64784b94a5b01",
+      "section": ".rodata",
+      "isa": "PDS semantics unknown",
+      "execution": "not observed"
+    }
+  ],
+  "candidates": [
+    {
+      "call": "0x19e3",
+      "va": "0x8aa0",
+      "file": "0x8aa0",
+      "size": 96280,
+      "sha256": "131d909f4f0360e44fcc68f7065214618c7b600dce28bd3c352211c2a29fea35"
+    },
+    {
+      "call": "0x1c05",
+      "va": "0x57a0",
+      "file": "0x57a0",
+      "size": 11648,
+      "sha256": "51ec922c46c574ccb3c1045c5f59abbcf564816d35f283bac3fc10b1668b59cd"
+    },
+    {
+      "call": "0x1d5c",
+      "va": "0x8520",
+      "file": "0x8520",
+      "size": 68,
+      "sha256": "77acd1768b09792b9198a2866695f6b14dccd9726c2f4f7fc461467ab0e7cdd3"
+    },
+    {
+      "call": "0x1e2e",
+      "va": "0x8a1c",
+      "file": "0x8a1c",
+      "size": 24,
+      "sha256": "ebfd69d1e85cc37ee36f433ae35a4c6bf9543b1c87f57706f0d87972336085e8"
+    },
+    {
+      "call": "0x1efc",
+      "va": "0x8a40",
+      "file": "0x8a40",
+      "size": 56,
+      "sha256": "10f343868ab82067533b99c1aaa1a28c5aedb20ac92107e5249587a85db12b05"
+    },
+    {
+      "call": "0x1fd5",
+      "va": "0x8a78",
+      "file": "0x8a78",
+      "size": 24,
+      "sha256": "ebfd69d1e85cc37ee36f433ae35a4c6bf9543b1c87f57706f0d87972336085e8"
+    },
+    {
+      "call": "0x20ee",
+      "va": "0x8580",
+      "file": "0x8580",
+      "size": 288,
+      "sha256": "8003f8f7096609935d8338f3fb89e2466ef708ba0b95e9ee2f54f1899b4c17bb"
+    },
+    {
+      "call": "0x2274",
+      "va": "0x86a0",
+      "file": "0x86a0",
+      "size": 24,
+      "sha256": "ebfd69d1e85cc37ee36f433ae35a4c6bf9543b1c87f57706f0d87972336085e8"
+    },
+    {
+      "call": "0x23f8",
+      "va": "0x86c0",
+      "file": "0x86c0",
+      "size": 120,
+      "sha256": "6385c999ebdd1ec8892d35a4e45e0eef64abf67cb2f9f05497907d3fc1448ad3"
+    },
+    {
+      "call": "0x24b7",
+      "va": "0x8740",
+      "file": "0x8740",
+      "size": 44,
+      "sha256": "238df0bd77145b2afd781dff4120183b76a973fb844484b948b92bf7fbfdac26"
+    },
+    {
+      "call": "0x264d",
+      "va": "0x876c",
+      "file": "0x876c",
+      "size": 16,
+      "sha256": "74c3e748098b2bb8929d17726a235565ab9d36ace0bd4897604ecc6e1847cece"
+    },
+    {
+      "call": "0x270c",
+      "va": "0x8780",
+      "file": "0x8780",
+      "size": 172,
+      "sha256": "470ccf898fc34ee892826d73535dc45f16c836539897fec44344db1153260c8f"
+    },
+    {
+      "call": "0x286d",
+      "va": "0x8840",
+      "file": "0x8840",
+      "size": 308,
+      "sha256": "3a8720a1970ee4ddb63229ebbac3c88d4e7fa4da125d8b94482bf00255c46bf5"
+    },
+    {
+      "call": "0x2b56",
+      "va": "0x8980",
+      "file": "0x8980",
+      "size": 156,
+      "sha256": "2f06cacbe960d5fffb2dac8abed3e862d498c936c0559ecbcef64784b94a5b01"
+    },
+    {
+      "call": "0x2efb",
+      "va": "0x22040",
+      "file": "0x21040",
+      "size": 40,
+      "sha256": "351e5b2d46d6396ecca068159a2333fbe7c3072ed701bdb4f3af77a2ccd05171"
+    },
+    {
+      "call": "0x2f78",
+      "va": "0x22080",
+      "file": "0x21080",
+      "size": 240,
+      "sha256": "a1f2936008398e32c137508a89b0b9d380868c84df543505da4e1ffbb4005a33"
+    },
+    {
+      "call": "0x2fba",
+      "va": "0x22180",
+      "file": "0x21180",
+      "size": 320,
+      "sha256": "261b73805f3531de418394fa95a3cd77741450d01fa167b8333c61f0e9053ad5"
+    }
+  ]
+}

@@ -1,0 +1,522 @@
+{
+  "schema": "sgx544-evidence-manifest-v1",
+  "scope": "static observations from external P5200 binaries and cited public SGX544 interfaces; vendor binaries and local Ghidra databases are excluded from the public source archive",
+  "sources": [
+    {
+      "path": "external/P5200/libGLESv2_POWERVR_SGX544_115.so",
+      "sha256": "2d8c70a0e4432f2b9dddc85fe8ae38a0f2421621fa60064ca7e57aa73ef8f91c",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped artifact; identity recorded in SGX544 research reports",
+      "notes": "Static reports cite GLESv2 draw and kick producers. Binary is not included in the implementation workspace."
+    },
+    {
+      "path": "external/P5200/libGLESv2_POWERVR_SGX544_115.so.1.12.2701748",
+      "sha256": "2d8c70a0e4432f2b9dddc85fe8ae38a0f2421621fa60064ca7e57aa73ef8f91c",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped artifact; versioned staged copy used for read-only Ghidra analysis",
+      "notes": "Used for the PDS auxiliary and pixel-path emitter analysis. Ghidra address equals ELF VA plus 0x10000. Source binary is not included in the implementation workspace."
+    },
+    {
+      "path": "external/P5200/libsrv_um.so.1.12.2701748",
+      "sha256": "ccafe90d1be3b8d8b20bfdd1c2baeeace51cd4c1d4e8ae4e07e78af8590a7053",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped artifact; identity recorded in SGX544 research reports",
+      "notes": "Static reports cite SGXKickTA array composition and kernel bridge payload construction."
+    },
+    {
+      "path": "external/P5200/pvrsgx.ko",
+      "sha256": "aa0320a5ba477d5e4d394f74f1f16e71fc1a91921f170f768ff267422923072d",
+      "format": "ELF32 i386 relocatable module",
+      "authority": "shipped artifact; identity recorded in SGX544 research reports",
+      "notes": "Static reports cite SGXDoKickKM, SGXScheduleCCBCommand and SGXInitialise; Round 231 cross-checks the CCB record with a pinned public SGX544 header. Section-relative coordinates must not be confused with ELF virtual addresses."
+    },
+    {
+      "path": "https://github.com/embed-3d/BPI-M3-PVR-SGX/blob/aca2e4b264643363187950adb8954cd0587aa2b7/linux-sunxi/drivers/gpu/pvr/eurasia_km/services4/include/sgx_mkif_km.h",
+      "sha256": "181d7f21bf0ec78022b43b988c9ea49714d4843b79d3d3ed6a944344807ed5db",
+      "format": "C header; public SGX544 BPI-M3 kernel interface",
+      "authority": "public source at pinned commit; file declares dual MIT/GPLv2 license",
+      "notes": "SGXMKIF_COMMAND field names are used only for a CCB layout cross-check against the P5200 pvrsgx.ko. No source text is copied into this project; the BPI-M3 integration remains distinct from P5200."
+    },
+    {
+      "path": "external/P5200/libusc.so.1.12.2701748",
+      "sha256": "7b589130c73fe29fb7b5aa1869103be774130f31d268231976e165d3dc0de82b",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped artifact; hash-pinned P5200 library analyzed read-only with Ghidra",
+      "notes": "Contains selected Uniflex/USC exports and assertion strings. Fresh read-only Ghidra 12.1.4 analysis confirms texture-state helper exports at ELF VAs 0x12b940 and 0x12ba60 and shared vector operand helpers at 0x161ba0/0x161d40; independent i386 objdump cross-checks their operations. The ELF and any separate debug companion are not included in this source tree."
+    },
+    {
+      "path": "external/P5200/gralloc.clovertrail.so.1.12.2701748",
+      "sha256": "96bf7e7e76358cfa15ba76bd75b3dca5f1e4b312e97c1061222204d66782f5e8",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped P5200 artifact; readelf metadata sweep",
+      "notes": "Used only for ELF symbol/debuglink inventory; not included in the open-source tree."
+    },
+    {
+      "path": "external/P5200/libIMGegl.so.1.12.2701748",
+      "sha256": "4cb2913cd671f142a354a6f1511783a0739611f31421d882b45b5cb53920d35f",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped P5200 artifact; readelf metadata sweep",
+      "notes": "Used only for ELF symbol/debuglink inventory; not included in the open-source tree."
+    },
+    {
+      "path": "external/P5200/libPVRRS.so.1.12.2701748",
+      "sha256": "3e220e2cc741cda905993152446e3ac0fed6cd66749667d9e51321f3add2b2f7",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped P5200 artifact; readelf metadata sweep",
+      "notes": "Used only for ELF symbol/debuglink inventory; not included in the open-source tree."
+    },
+    {
+      "path": "external/P5200/libPVRScopeServices.so.1.12.2701748",
+      "sha256": "113ae81b1e294edaac67d7dffad7c68a4e5f99a6ac287b94009fe5390895de8f",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped P5200 artifact; readelf metadata sweep",
+      "notes": "Used only for ELF symbol/debuglink inventory; not included in the open-source tree."
+    },
+    {
+      "path": "external/P5200/libsrv_init.so.1.12.2701748",
+      "sha256": "e1ec4288c01520aca8d590339220b5b33f8f1f4ddd57b517dd35e52a192e6c78",
+      "format": "ELF32 i386, little-endian",
+      "authority": "shipped P5200 artifact; readelf metadata sweep",
+      "notes": "Used for debuglink inventory, clear-clip analysis, and Round 230 embedded USE/PDS loader analysis. Five USE and nine PDS ranges are recorded by ELF VA/file offset and hash in FIRMWARE-MAP.json; the vendor library and payload bytes are not included in the open-source tree."
+    },
+    {
+      "path": "https://linux-sunxi.org/SGX544MP/Registers and PVRSGX_hwdoc Release 1.0",
+      "sha256": null,
+      "format": "public SGX544MP/A83T register reference",
+      "authority": "historical public reference",
+      "notes": "Register names, public offsets and selected bitfields are candidates for that integration only. The public EVENT_KICK0 offset 0x0ac8 differs from P5200's observed 0x8ac8."
+    }
+  ],
+  "claims": [
+    {
+      "id": "ccb-record-shape",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "pvrsgx.ko SGXScheduleCCBCommand: slot = CCB base + write_index * 0x20; eight dwords copied; producer index wraps with mask 0xff",
+      "coordinates": [
+        "ELF .text+0x2bb60",
+        "ELF .text+0x2bb91..0x2bbbc",
+        "ELF .text+0x2bbf3..0x2bbf9"
+      ],
+      "implementation": "src/stream.c: sgx544_parse_ccb_records",
+      "limitations": [
+        "The six command data words remain raw",
+        "No runtime command capture is included"
+      ]
+    },
+    {
+      "id": "ccb-public-field-view",
+      "status": "confirmed-cross-source-layout",
+      "evidence": "Pinned public SGX544 SGXMKIF_COMMAND names word 0 service address, word 1 cache control, and words 2-7 data[6]. P5200 SGXScheduleCCBCommand copies eight words to a 0x20-byte slot, replaces word 0 with a dispatch-table service address, and transfers the pending device-data+0xa0 value into source word 1 before copying.",
+      "coordinates": [
+        "public sgx_mkif_km.h: SGXMKIF_COMMAND",
+        "P5200 pvrsgx.ko .text+0x2bb60",
+        "P5200 pvrsgx.ko .text+0x2bb71..0x2bb98",
+        "P5200 pvrsgx.ko .text+0x2bbdf..0x2bbe9"
+      ],
+      "implementation": "include/sgx544/stream.h: sgx544_ccb_command_view; src/stream.c: sgx544_ccb_record_view",
+      "limitations": [
+        "Public header is from BPI-M3, not the P5200 integration",
+        "Which operations require each cache-control mask, hardware effects and ordering remain unvalidated",
+        "Data words 2-7 remain raw",
+        "No physical or firmware-consumption validation"
+      ]
+    },
+    {
+      "id": "ccb-cache-control-mask",
+      "status": "confirmed-cross-source-mask; hardware-effect-unvalidated",
+      "evidence": "Public SGX544 header defines BIF_PT=0x1, BIF_PD=0x2, BIF_SL=0x4 and DATA=0x8. P5200 writers OR 0x4, 0x5, 0x6 and 0xc into device_data+0xa0; SGXScheduleCCBCommand moves that pending value to CCB word 1 and clears it.",
+      "coordinates": [
+        "sgx_mkif_km.h: SGXMKIF_CC_INVAL_*",
+        "P5200 pvrsgx.ko .text+0x2bb71..0x2bb98",
+        "P5200 pvrsgx.ko .text+0x2c37b",
+        "P5200 pvrsgx.ko .text+0x2eb75"
+      ],
+      "implementation": "include/sgx544/stream.h: sgx544_ccb_cache_control_flag",
+      "limitations": [
+        "Public interface is BPI-M3 integration",
+        "No physical readback or measured cache/TLB effect",
+        "Ordering and per-command mask requirements remain unknown"
+      ]
+    },
+    {
+      "id": "kick-list-records",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "SGXKickTA copies three dwords at a 0x0c-byte stride; kernel checks list bounds 32 and 4",
+      "coordinates": [
+        "libsrv_um ELF 0x14ad0..0x14af6",
+        "libsrv_um ELF 0x14b28..0x14b4e",
+        "pvrsgx.ko ELF .text+0x23360",
+        "pvrsgx.ko ELF .text+0x233df"
+      ],
+      "implementation": "src/stream.c: sgx544_parse_kick_lists",
+      "limitations": [
+        "Third-word meaning depends on kernel handle resolution; values are kept raw",
+        "No GPU firmware consumption is inferred"
+      ]
+    },
+    {
+      "id": "kernel-stage-layout",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "SGXDoKickKM validates a 0x468-byte staging extent and copies 8-byte pairs into List-A and List-B areas",
+      "coordinates": [
+        "pvrsgx.ko ELF .text+0x2d216..0x2d22d",
+        "pvrsgx.ko ELF .text+0x2d2eb..0x2d34e"
+      ],
+      "implementation": "src/stream.c: sgx544_parse_staging_block",
+      "limitations": [
+        "Pair fields are not assigned hardware meanings",
+        "Static analysis only"
+      ]
+    },
+    {
+      "id": "register-8ac8",
+      "status": "inferred-high-confidence",
+      "evidence": "SGXScheduleCCBCommand writes value 1 to register offset 0x8ac8 at the tail after CCB producer commit",
+      "coordinates": [
+        "pvrsgx.ko ELF .text+0x2bc27"
+      ],
+      "implementation": "src/registers.c",
+      "limitations": [
+        "Doorbell role is an inference",
+        "No physical register capture",
+        "No absolute bus address"
+      ]
+    },
+    {
+      "id": "public-core-relative-registers",
+      "status": "historical-public-reference-only",
+      "evidence": "SGX544MP/A83T register table lists EVENT_KICK0 at 0x0ac8, EVENT_KICK2 at 0x0ac0, CORE_REVISION at 0x0024 and SOFT_RESET at 0x0080",
+      "coordinates": [
+        "core-relative offsets in public reference"
+      ],
+      "implementation": "src/registers.c: sgx544_public_register_candidates and sgx544_public_bitfield_candidates",
+      "limitations": [
+        "No confirmed P5200 mapping",
+        "offset delta from P5200 is unresolved",
+        "not physical readback"
+      ]
+    },
+    {
+      "id": "p5200-pixel-path-emitter-subset",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "Ghidra decompilation and instruction listings show FUN_000686a0 calling FUN_0006f080; the caller builds a vector table from 0x24-byte records using mask & selected context word | base. FUN_0006f080 uses FUN_0006e820 for interleaved slots, FUN_0006e610 for span, FUN_0006e640 for raw word expressions, and stores 0xaf000000 before returning. FUN_0006bea0 calls FUN_00068fe0 with EDX=2 and EDX=1 at distinct static sites.",
+      "coordinates": [
+        "Ghidra 0x686a0",
+        "Ghidra 0x68c5b..0x68cc0",
+        "Ghidra 0x6c576",
+        "Ghidra 0x6c8fe",
+        "Ghidra 0x6f080",
+        "Ghidra 0x6e820",
+        "Ghidra 0x6e640",
+        "Ghidra 0x6e610",
+        "Ghidra 0x6f423",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/pds_pixel_aux.c: sgx544_pds_pixel_aux_build_vector_table, sgx544_pds_pixel_aux_emit and sgx544_pds_pixel_aux_encode_word",
+      "limitations": [
+        "Raw helper output only; no PDS ISA semantics assigned",
+        "Synthetic host tests only",
+        "Stage meaning is established only for these callers",
+        "No device submission or physical validation"
+      ]
+    },
+    {
+      "id": "p5200-pds-aux-emitter-subset",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "FUN_0006ea10 reads a 16-dword helper descriptor, allocates sparse data slots, computes an aligned code offset, emits four literal-based raw word patterns and 0xaf000000.",
+      "coordinates": [
+        "Ghidra 0x6ea10",
+        "Ghidra 0x6e7c0",
+        "Ghidra 0x6e610",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/pds_aux.c: sgx544_pds_aux_emit and sgx544_pds_aux_encode_pattern",
+      "limitations": [
+        "Raw helper output only; no PDS ISA semantics assigned",
+        "Synthetic host tests only",
+        "No device submission or physical validation"
+      ]
+    },
+    {
+      "id": "p5200-secondary-attribute-value-transforms",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "FUN_00068fe0 calls FUN_0003eff0 for one 0x14-byte table range and FUN_0003f0e0 for the next, then merges shifted low 16/10-bit helper outputs into destination words. Constants at DAT_0009eef0 and DAT_000a1e00 were read from the hash-pinned GLES ELF.",
+      "coordinates": [
+        "Ghidra 0x68fe0",
+        "Ghidra call site 0x692b3",
+        "Ghidra call site 0x6934c",
+        "Ghidra 0x3eff0 UCOMISS 0x3efff..0x3f00b",
+        "Ghidra 0x3f0e0",
+        "Ghidra data 0x9eef0",
+        "Ghidra data 0xa1e00",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/pds_secondary.c: sgx544_pds_secondary_convert_word16, sgx544_pds_secondary_convert_word10 and sgx544_pds_secondary_insert_field",
+      "limitations": [
+        "The 0x14-byte table is not yet fully gathered by the host API",
+        "Numeric source types are not assigned",
+        "Synthetic host tests only",
+        "No GPU execution or physical validation"
+      ]
+    },
+    {
+      "id": "p5200-vertex-secondary-upload-reference",
+      "status": "confirmed-static-address-and-helper-input-mapping",
+      "evidence": "FUN_00065770 passes the finalized vertex object, context, selector 1, and &stage+0x190 to FUN_000640e0. FUN_000640e0 allocates from context+0x2af0+0xfc, writes {0,0xfa440700}, copies the object payload, and stores the allocation descriptor through the output pointer. FUN_00068fe0 reads descriptor+8, subtracts *(context+0x15c)+0xe4, checks 8-byte alignment and region <=15 after adding 0xa, and packs the relative offset with (u16(finalized_object+0x2a)+3)>>2. The resulting value is descriptor word 13 passed to FUN_0006ea10; word 9 is 1, word 14 is 2 and word 15 is 0. FUN_0006ea10's caller maps the generated buffer, writes its base/offset to context+0x14f4/+0x14f8, and FUN_0006b220 emits state words into context+0x1b20. DoKickTA publishes ring base/cursor metadata to SGXKickTA; SGXDoKickKM copies the first two sync-record words to CCB+0x348. Independent i386 objdump confirms the allocation/call arguments, descriptor stores, packing and kick/CCB copy path. The ring contents' firmware consumer is still unknown.",
+      "coordinates": [
+        "Ghidra FUN_00065770 0x65770",
+        "Ghidra FUN_000640e0 0x640e0",
+        "Ghidra FUN_00068fe0 0x68fe0..0x69d9f",
+        "Ghidra descriptor word stores 0x696e3, 0x696f1, 0x69707, 0x69772",
+        "Ghidra FUN_0006ea10 call 0x697e3",
+        "Ghidra FUN_0006b220 0x6b220",
+        "Ghidra DoKickTA 0x44f20",
+        "kernel SGXDoKickKM 0x3d220",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/pds_secondary.c: sgx544_pds_secondary_upload_ref_encode and sgx544_pds_secondary_upload_ref_apply; src/pds_aux.c: sgx544_pds_aux_emit",
+      "limitations": [
+        "The header and emitted words are raw fields, not decoded PDS instructions",
+        "The descriptor's full preceding pair layout is dynamic and not fully reconstructed",
+        "Ring base/cursor metadata reaches the CCB, but the firmware's ring-content consumer is unknown",
+        "Host tests use synthetic addresses and pair layouts",
+        "No device submission or physical validation"
+      ]
+    },
+    {
+      "id": "p5200-stage-state-record",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "FUN_0006b220 selector-zero branch reserves two dwords from the ring rooted at context+0x1b20, encodes the observed values from context+0x14f4, context+0x14f8 and program-state+0x19c, then commits the pair.",
+      "coordinates": [
+        "Ghidra 0x6b220",
+        "caller FUN_0006bea0",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/pds_stage_state.c: sgx544_pds_stage_state_encode",
+      "limitations": [
+        "The pair is not identified as a PDS opcode",
+        "The ring's hardware consumer is unknown",
+        "Synthetic host tests only",
+        "No GPU execution or physical validation"
+      ]
+    },
+    {
+      "id": "p5200-libusc-retained-assert-names",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "The ELF has seven R_386_PC32 relocations to __assert2. Each call passes a source-level function-name string and useasm.c path; the read-only Ghidra scan found seven matching names. The ELF has no .symtab or .debug_* section, while .gnu_debuglink names libusc.dbg with CRC 0x7fa9c3d3; Ghidra could not locate the external DWARF file.",
+      "coordinates": [
+        "ELF .rel.dyn 0x15f3ab, 0x15f678, 0x161258, 0x16132c, 0x1614f8, 0x17250c, 0x174a95",
+        "string ELF VAs 0x1834e1, 0x1834fa, 0x183540",
+        "Ghidra default-space = ELF VA + 0x10000"
+      ],
+      "implementation": "tools/ghidra/StringReferenceDossier.java and tools/ghidra/AssertNameDossier.java",
+      "limitations": [
+        "Assertion strings are not ELF symbols",
+        "Only the seven direct __assert2 relocations were enumerated",
+        "An orphan debug link does not establish availability of libusc.dbg",
+        "No source code or complete symbol table was recovered"
+      ]
+    },
+    {
+      "id": "p5200-usse-unused-source-helper",
+      "status": "confirmed-static-in-source-report",
+      "evidence": "The retained assertion name EncodeUnusedSource labels function ELF VA 0x161220. Its body ORs 0x80000000/0x00020000 for argument 1 or 0x20000000/0x00010000 for argument 2 into two caller-provided words.",
+      "coordinates": [
+        "Ghidra function 0x171220",
+        "Ghidra assertion call 0x171257",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/vector.c: sgx544_vec_encode_unused_source",
+      "limitations": [
+        "The output words' architectural field and bank names remain unknown",
+        "Host checks use synthetic initial words",
+        "No full instruction or physical GPU validation"
+      ]
+    },
+    {
+      "id": "p5200-usse-dual-issue-swizzle-fields",
+      "status": "partial-static-field-observation",
+      "evidence": "The retained name EncodeDualIssueVectorSwizzle labels a helper called four times from the vector encoder. Its decompiled body places a selector into second-word shifts 6, 2, or 16 for raw param_3 values 0, 1, or 3, with observed extended-swizzle bits and assertions.",
+      "coordinates": [
+        "Ghidra function 0x16f2f0",
+        "Ghidra callers 0x182db4, 0x182e94, 0x1830de, 0x183376",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/vector.c: sgx544_vec_swizzle_insert_raw; evidence note docs/LIBUSC-RETAINED-NAMES.md",
+      "limitations": [
+        "Input table categories and selector mapping are incomplete",
+        "The API accepts a pre-mapped selector and does not implement the table lookup",
+        "Raw mode 2 follows an unmodeled separate path",
+        "Raw parameter modes are not assigned public operand semantics",
+        "No complete vector-swizzle assembler or disassembler"
+      ]
+    },
+    {
+      "id": "p5200-vmad-raw-type-field-maps",
+      "status": "confirmed-static-field-mapping",
+      "evidence": "EncodeVEC4MadInstruction reads three raw words from the instruction object at offsets +0x3c, +0x64, and +0x8c, maps each through an eight-entry switch, and writes the resulting selectors across word 0 bits 19:18/21:20 and word 1 bits 21/12/15:13.",
+      "coordinates": [
+        "Ghidra function 0x183a60",
+        "Ghidra reads 0x184ba2, 0x184c9a, 0x184d92",
+        "Ghidra writes 0x184bf3..0x184c0a, 0x184ceb..0x184d00, 0x184de6..0x184df0",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/vector.c: sgx544_mad_type_fields_insert and sgx544_mad_type_fields_extract",
+      "limitations": [
+        "Raw source type values have no assigned architectural or bank names",
+        "Overall emission is gated by FUN_0016f2a0; the host field codec does not model that gate",
+        "Only this VEC4 MAD helper's mappings are implemented",
+        "Round-trip host vectors are synthetic",
+        "No hardware validation"
+      ]
+    },
+    {
+      "id": "p5200-vmad-header-field-subset",
+      "status": "confirmed-static-field-mapping",
+      "evidence": "EncodeVEC4MadInstruction extracts flag bits 0, 2, 3 and a constrained two-bit mode selector into word 1; raw opcode selector 0x120 sets bit 26, while 0x116 is guarded by an assertion naming USEASM_OP_VMAD.",
+      "coordinates": [
+        "Ghidra function 0x183a60",
+        "Ghidra header build 0x184a25..0x184a62",
+        "Ghidra mask helper call 0x184ab4 and placement 0x184ac2..0x184aca",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/vector.c: sgx544_vec4_mad_header_insert",
+      "limitations": [
+        "Selector 0x120 has no recovered architectural name",
+        "Destination mask remains a separate helper field",
+        "Only the observed header fields are packed",
+        "Synthetic host tests only",
+        "No hardware validation"
+      ]
+    },
+    {
+      "id": "p5200-vmad-trailing-raw-fields",
+      "status": "confirmed-static-field-mapping",
+      "evidence": "EncodeVEC4MadInstruction reads raw dwords at record offsets +0x80 and +0x58 plus flags at +0x30; it places the low two bits of the first at word 1 bits 4:3, XORs the second with flag bit 0 before placing bits 1:0 at bits 6:5, and copies flag bit 1 to word 1 bit 18.",
+      "coordinates": [
+        "Ghidra function 0x183a60",
+        "Ghidra reads 0x184df3..0x184df9",
+        "Ghidra stores 0x184e14 and 0x184e30..0x184e35",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/vector.c: sgx544_mad_raw_modifier_fields_insert",
+      "limitations": [
+        "Field meanings are unknown and intentionally unnamed",
+        "Host vectors are synthetic",
+        "No full VMAD encoding or physical validation"
+      ]
+    },
+    {
+      "id": "p5200-vecmov-selector-fields",
+      "status": "confirmed-static-field-mapping",
+      "evidence": "EncodeVecMovInstruction calls FUN_00170ae0 with flags from record +4 and raw helper variant zero. The helper maps (flags & 0x1e000) >> 13 using the complete table 0,1,2,5,6,3,4,7; the caller inserts the selector into word 1 bits 26:24. Raw instruction selectors 0x113, 0x114 and 0x115 map to word 1 bits 15:14 values 0,1 and 2.",
+      "coordinates": [
+        "Ghidra function 0x181be0 (ELF VA 0x171be0)",
+        "Ghidra helper 0x170ae0 (ELF VA 0x160ae0)",
+        "Ghidra helper call 0x181c65",
+        "Ghidra selector insertion 0x181c74..0x181cb3",
+        "Ghidra opcode dispatch 0x181cd2..0x181cf8 and 0x182118",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/vector.c: sgx544_vec_mov_mode_selector_insert/extract and sgx544_vec_mov_opcode_field_insert/extract; extraction aid tools/ghidra/DecompilerDossier.java",
+      "limitations": [
+        "Raw selectors are not assigned architectural opcode names",
+        "The nonzero helper variant is reproduced but a separate caller was not established",
+        "Only selected fields are encoded; no complete move instruction codec",
+        "Host tests are synthetic",
+        "No physical validation"
+      ]
+    },
+    {
+      "id": "p5200-vecmov-raw-type-map",
+      "status": "confirmed-static-field-mapping",
+      "evidence": "EncodeVecMovInstruction selects one of two raw operand-record positions, maps 16 observed values to constants in word 1 bits 6:3, and under the restrictive branch accepts only raw value 0x688. Neighboring record checks require a component-like field of 0xf and two zero fields; the codec does not model those checks.",
+      "coordinates": [
+        "Ghidra function 0x181be0",
+        "Ghidra raw-record selection and gate 0x181d80..0x181dc3",
+        "Ghidra map branches 0x181dc9..0x182557",
+        "Ghidra field OR 0x181e28",
+        "ELF listing 0x171d80..0x17255d",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/vector.c: sgx544_vec_mov_raw_type_field_insert and sgx544_vec_mov_raw_type_field_extract",
+      "limitations": [
+        "Raw type values and field code have no architectural or bank names",
+        "The host API reproduces the table gate but not record-boundary checks",
+        "Host vectors are synthetic",
+        "No complete move instruction codec or physical validation"
+      ]
+    },
+    {
+      "id": "p5200-fragment-usecode-raw-block",
+      "status": "confirmed-static-output-transform",
+      "evidence": "FUN_00066570 calls FUN_00064d80 at six static sites while preparing the fragment stage. FUN_00064d80 emits a 20-dword prefix and delegates a variable tail to FUN_00072310. Independent i386 disassembly confirms the literal stores, arithmetic and branch rules. Three tail lookup tables resolve to ELF VAs 0xa5a40, 0xa5a80 and 0xa5ac0 after following the caller's PIC thunk at ELF VA 0xb66e/0xb676. The layout-8 path asserts when the raw insert argument's low bit is set; the sequence index is constrained by index+2 <= 0x7f.",
+      "coordinates": [
+        "Ghidra caller FUN_00066570 at 0x66570",
+        "Ghidra calls to FUN_00064d80: 0x66f30, 0x66fe4, 0x6751d, 0x67573, 0x67e85, 0x67ee5",
+        "Ghidra FUN_00064d80 at 0x64d80 (ELF VA 0x54d80)",
+        "Ghidra FUN_00072310 at 0x72310 (ELF VA 0x62310)",
+        "ELF data tables at 0xa5a40, 0xa5a80, 0xa5ac0",
+        "ELF VA = Ghidra address - 0x10000"
+      ],
+      "implementation": "src/usse_fragment_codegen.c: sgx544_usse_fragment_codegen_emit; docs/USSE-FRAGMENT-CODEGEN.md",
+      "limitations": [
+        "Generated dwords have no decoded USSE opcode semantics",
+        "The API reproduces one P5200 GLES fragment setup helper path, not every caller or revision",
+        "Only synthetic host vectors were tested",
+        "No GPU acceptance, physical execution or rendering validation"
+      ]
+    },
+    {
+      "id": "p5200-vendor-elf-debuglink-sweep",
+      "status": "confirmed-static-metadata-inventory",
+      "evidence": "A readelf/objdump metadata sweep of the eight ELF32 i386 shared objects in the extracted P5200 vendor-lib directory found .dynsym and .gnu_debuglink in each, with no .symtab or .debug_* sections. Each debuglink names a .dbg companion and CRC; no such companions were found in the vendor-lib directory or inspected SGX544 firmware/work directories. Only libusc had direct __assert2 relocations (seven).",
+      "coordinates": [
+        "ELF section tables and .gnu_debuglink sections for the eight files listed in docs/LIBUSC-RETAINED-NAMES.md",
+        "ELF relocation tables for all eight files"
+      ],
+      "implementation": "docs/LIBUSC-RETAINED-NAMES.md; source identities in this manifest",
+      "limitations": [
+        "Absence is limited to the searched artifact/work directories",
+        ".gnu_debuglink records an external filename and CRC but does not contain the companion file",
+        "Other libraries may retain names through mechanisms not covered by __assert2 scanning"
+      ]
+    },
+    {
+      "id": "texture-state-constant-helpers",
+      "status": "confirmed-static; raw host codecs implemented",
+      "evidence": "PVRUniFlexUnpackTextureStateConstantOffset computes a 32-bit period, quotient, remainder, raw class and conditional auxiliary outputs; PVRUniFlexInitTextureParameters writes 18 raw default dwords. Fresh Ghidra decompilation and i686 objdump agree.",
+      "coordinates": [
+        "P5200 libusc ELF VA 0x12b940, symbol size 281 bytes; Ghidra 0x13b940..0x13ba58",
+        "P5200 libusc ELF VA 0x12ba60, symbol size 130 bytes; Ghidra 0x13ba60..0x13bae1",
+        "Ghidra ProgramMapDossier confirms image base 0x10000 and exact symbols",
+        "i686-linux-gnu-objdump -d -M intel independent instruction check"
+      ],
+      "implementation": "include/sgx544/texture_state.h; src/texture_state.c; tools/ghidra/ProgramMapDossier.java; tests/host/test_texture_state.c",
+      "limitations": [
+        "Input/output fields remain raw; texture descriptor, sampler, format and channel meanings are unknown",
+        "Callers outside libusc are unavailable; the in-library cross-reference search finds no direct caller",
+        "Host tests validate the static transformations only, not USSE2 sampling or GPU execution"
+      ]
+    },
+    {
+      "id": "usse-vector-operand-raw-fields",
+      "status": "confirmed-static-raw-fields; partial-host-codec",
+      "evidence": "FUN_00171d40 maps selected raw operand type values under a zero raw-tag path and a context gate; FUN_00171ba0 inserts a pre-mapped two-bit field at output shifts 30/28 and conditionally ORs an auxiliary raw word. Ghidra decompilation is cross-checked against i386 instruction bytes.",
+      "coordinates": [
+        "P5200 libusc ELF VA 0x161d40; Ghidra 0x171d40; raw record reads at +0x4 and +0xc",
+        "P5200 libusc ELF VA 0x161ba0; Ghidra 0x171ba0",
+        "ELF VA 0x161c64..0x161c75: shift 28 and conditional auxiliary OR",
+        "ELF VA 0x161c90..0x161c99: shift 30 and output OR",
+        "Ghidra CallersDossier: direct callers include FUN_00171ec0 and FUN_00172c70"
+      ],
+      "implementation": "include/sgx544/vector.h; src/vector.c; tests/host/test_vector.c; docs/USSE-VECTOR-OPERAND-FIELDS.md",
+      "limitations": [
+        "Raw type codes and output bits are not assigned register-bank names",
+        "Types 3 and 7 depend on additional gates; types 6 and 8 take diagnostic paths",
+        "The optional auxiliary-word gate is caller-supplied and not fully classified",
+        "No whole instruction decode, shader execution, or physical hardware validation"
+      ]
+    }
+  ]
+}

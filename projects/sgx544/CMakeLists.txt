@@ -11,7 +11,13 @@ add_library(sgx544 STATIC
     src/stream.c
     src/isa_bytes.c
     src/registers.c
-    src/capabilities.c)
+    src/capabilities.c
+    src/pds_aux.c
+    src/pds_pixel_aux.c
+    src/pds_secondary.c
+    src/pds_stage_state.c
+    src/texture_state.c
+    src/usse_fragment_codegen.c)
 target_include_directories(sgx544 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(sgx544 PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
@@ -51,6 +57,42 @@ add_executable(test_vector tests/host/test_vector.c)
 target_compile_options(test_vector PRIVATE -Wall -Wextra -Werror -UNDEBUG)
 target_link_libraries(test_vector PRIVATE sgx544)
 add_test(NAME vector-masks COMMAND test_vector)
+
+add_executable(test_usse_fragment_codegen tests/host/test_usse_fragment_codegen.c)
+target_compile_options(test_usse_fragment_codegen PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_usse_fragment_codegen PRIVATE sgx544)
+add_test(NAME usse-fragment-codegen COMMAND test_usse_fragment_codegen)
+
+add_executable(test_pds_aux tests/host/test_pds_aux.c)
+target_compile_options(test_pds_aux PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_pds_aux PRIVATE sgx544)
+add_test(NAME pds-aux-emitter COMMAND test_pds_aux)
+
+add_executable(test_pds_pixel_aux tests/host/test_pds_pixel_aux.c)
+target_compile_options(test_pds_pixel_aux PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_pds_pixel_aux PRIVATE sgx544)
+add_test(NAME pds-pixel-aux-emitter COMMAND test_pds_pixel_aux)
+
+add_executable(test_pds_secondary tests/host/test_pds_secondary.c)
+target_compile_options(test_pds_secondary PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_pds_secondary PRIVATE sgx544)
+add_test(NAME pds-secondary-fields COMMAND test_pds_secondary)
+
+add_executable(test_pds_stage_state tests/host/test_pds_stage_state.c)
+target_compile_options(test_pds_stage_state PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_pds_stage_state PRIVATE sgx544)
+add_test(NAME pds-stage-state-words COMMAND test_pds_stage_state)
+
+add_executable(test_texture_state tests/host/test_texture_state.c)
+target_compile_options(test_texture_state PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+target_link_libraries(test_texture_state PRIVATE sgx544)
+add_test(NAME texture-state-helpers COMMAND test_texture_state)
+
+if(Python3_Interpreter_FOUND)
+    add_test(NAME pds-aux-cli COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/host/test_pds_aux_cli.py"
+        $<TARGET_FILE:sgx544-inspect>)
+endif()
 
 if(Python3_Interpreter_FOUND)
     foreach(tool triangle_packet usse_compare)
