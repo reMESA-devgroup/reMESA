@@ -293,6 +293,8 @@ reMESA has used extensive LLM assistance for source archaeology, searching and c
 
 I estimate that about 65% of reMESA's code is still AI-generated. That share is going down. This is my estimate, not an independent audit.
 
+( Thanks to my dot Gama for helping me put this package on GitHub )
+
 This document does **not** assert that model training data can be reconstructed or that generated code is necessarily free of proprietary influence. In particular, the use of vendor-decoder output must be accounted for in any source-to-implementation audit.
 
 The project records the following provenance attributes for significant components where source-session records survive:
